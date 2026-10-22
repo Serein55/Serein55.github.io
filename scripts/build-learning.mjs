@@ -20,6 +20,12 @@ const collections = [
     unit: '份讲义',
     type: 'readings',
   },
+  {
+    id: 'partial-differential-equations',
+    title: '偏微分方程',
+    unit: '份讲义',
+    type: 'readings',
+  },
 ];
 
 function page(title, description, content, depth = 0, head = '') {
@@ -261,7 +267,7 @@ const main = `<main class="wrap learning-page">
   <h1>Learning</h1>
 ${summary.join('\n')}
 </main>`;
-fs.writeFileSync(path.join(root, 'learning.html'), page('Learning', '具身智能与强化学习的学习笔记：模型架构、论文阅读与讲义整理。', main));
+fs.writeFileSync(path.join(root, 'learning.html'), page('Learning', '具身智能、强化学习与偏微分方程的学习笔记：模型架构、论文阅读与讲义整理。', main));
 
 // Commit the generated CSS, fonts and reader so GitHub Pages needs no runtime or CDN.
 function vendor(from, to) {
