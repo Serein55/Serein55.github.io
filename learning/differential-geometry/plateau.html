@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>肥皂膜与极小曲面｜从平衡到失稳</title>
+  <meta name="description" content="从双圆环肥皂膜的平衡与失稳，到 Weierstrass 表示与三周期极小曲面。含数学推导和交互式 3D 演示。">
+
+  <link rel="stylesheet" href="./assets/utilities.css">
+  <link rel="stylesheet" href="./assets/katex.min.css">
+  <link rel="stylesheet" href="./assets/lecture.css">
+  <script defer src="./assets/katex.min.js"></script>
+  <script defer src="./assets/auto-render.min.js"></script>
+  <script defer src="./assets/three.min.js"></script>
+  <script defer src="./assets/weierstrass.js"></script>
+</head>
+<body>
+  <!-- Mobile Sticky TOC Bar -->
+  <div class="mobile-bar lg:hidden sticky top-0 z-40 px-4 py-2.5">
+    <div class="flex items-center justify-between">
+      <a class="text-xs font-semibold tracking-wider text-teal-800" href="../../learning.html#differential-geometry">← Learning · 微分几何</a>
+      <button id="mobile-toc-btn" aria-controls="mobile-toc-menu" aria-expanded="false" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 shadow-sm active:scale-95 transition">
+        展开章节 ▾
+      </button>
+    </div>
+    <nav id="mobile-toc-menu" aria-label="章节" class="mt-2 pt-2 border-t border-slate-200/70 hidden grid-cols-2 gap-1.5 text-xs">
+      <a href="#sec-intro" class="px-2.5 py-1.5 rounded-md hover:bg-teal-50 text-slate-700">1. 肥皂膜的平衡</a>
+      <a href="#sec-stability" class="px-2.5 py-1.5 rounded-md hover:bg-teal-50 text-slate-700">2. 双圆环的失稳极限</a>
+      <a href="#sec-lab" class="px-2.5 py-1.5 rounded-md hover:bg-teal-50 text-slate-700">3. 双圆环肥皂膜实验</a>
+      <a href="#sec-plateau" class="px-2.5 py-1.5 rounded-md hover:bg-teal-50 text-slate-700">4. Plateau 问题</a>
+      <a href="#sec-weierstrass" class="px-2.5 py-1.5 rounded-md hover:bg-teal-50 text-slate-700">5. 等温坐标与复表示</a>
+      <a href="#sec-horizons" class="px-2.5 py-1.5 rounded-md hover:bg-teal-50 text-slate-700">6. 延伸与应用</a>
+    </nav>
+  </div>
+
+  <header class="cover">
+    <div class="page-width">
+      <div class="cover-text">
+        <h1>肥皂膜与极小曲面</h1>
+        <p class="lead">肥皂膜为什么会收腰？<span>两只圆环拉开多远，膜会失稳？</span></p>
+      </div>
+      <img class="cover-art" src="./figures/catenoid.svg" width="470" height="296" alt="悬链面的参数网格">
+    </div>
+  </header>
+
+  <div class="page-width content">
+    <!-- Left Sticky TOC (Desktop) -->
+    <aside class="hidden lg:block">
+        <div class="toc-heading"><a href="../../learning.html#differential-geometry">← Learning · 微分几何</a></div>
+        <nav id="desktop-toc" class="flex flex-col space-y-1 text-sm text-slate-600">
+          <a href="#sec-intro" class="toc-link"><span>01</span>肥皂膜的平衡</a>
+          <a href="#sec-stability" class="toc-link"><span>02</span>双圆环的失稳极限</a>
+          <a href="#sec-lab" class="toc-link"><span>03</span>双圆环肥皂膜实验</a>
+          <a href="#sec-plateau" class="toc-link"><span>04</span>Plateau 问题</a>
+          <a href="#sec-weierstrass" class="toc-link"><span>05</span>等温坐标与复表示</a>
+          <a href="#sec-horizons" class="toc-link"><span>06</span>延伸与应用</a>
+        </nav>
+
+        <a class="lab-shortcut" href="#sec-lab">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>
+          </svg>双圆环实验<span aria-hidden="true">↗</span>
+        </a>
+        <a class="lab-shortcut" href="#surface-lab">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>
+          </svg>极小曲面构造<span aria-hidden="true">↗</span>
+        </a>
+    </aside>
+
+    <!-- Right Main Article -->
+    <main class="min-w-0">
+
+      <!-- ================= SECTION 1: EQUILIBRIUM ================= -->
+      <section id="sec-intro" class="scroll-mt-20">
+        <div class="section-title">
+          <span>01</span>
+          <h2>肥皂膜为什么是极小曲面？</h2>
+        </div>
+        <div class="opening">
+          <figure>
+            <img src="./figures/soap-film-photo.png" width="818" height="674" class="block w-full h-auto"
+                 alt="两只蓝色金属环之间的透明肥皂膜在中部向内收腰">
+            <figcaption>
+              双圆环间的肥皂膜　摄影 Blinking Spirit ·
+              <a class="text-teal-800 underline" href="https://commons.wikimedia.org/wiki/File:Bulle_cat%C3%A9no%C3%AFde.png">CC0</a>
+            </figcaption>
+          </figure>
+          <div class="min-w-0 space-y-3 text-slate-700">
+            <p>
+              缓慢拉开两个等大的同轴圆环，膜的中部逐渐收紧，形成<strong>悬链面</strong>。这种形状为什么能保持平衡？
+            </p>
+            <p>
+              假设两侧等压，忽略重力，单面表面张力 $\gamma$ 恒定。膜有两面，表面能 $\mathcal E=2\gamma A$ 与面积 $A$ 成正比。
+            </p>
+            <div class="math-card math-card-thm key-conclusion p-4">
+              <p class="font-semibold text-teal-950">平衡时，膜上每一点的平均曲率都为零。</p>
+              $$\delta A(\phi)=-2\int_S H\phi\,dA.$$
+              <p class="text-sm">固定边界，对任意法向扰动 $\phi$ 都有 $\delta A(\phi)=0$，等价于 $H=0$。满足这一条件的曲面称为<strong>极小曲面</strong>。它是否稳定，还要看面积的二阶变化。</p>
+            </div>
+          </div>
+        </div>
+        <details class="math-card math-card-proof derivation mt-5 text-sm text-slate-700">
+          <summary>推导面积的第一变分</summary>
+          <div class="px-4 py-3 space-y-3">
+            <p>令 $X_\varepsilon=X+\varepsilon\phi\mathbf n$，取 $\phi|_{\partial S}=0$ 保持边界固定。对度量 $g_{ij}=\langle X_i,X_j\rangle$ 求变分。$\partial_i\phi$ 乘的是法向，与切向内积为零。其余两项用 $\langle\partial_i\mathbf n,X_j\rangle=-\mathrm{II}_{ij}$ 化简，得到 $\delta g=-2\phi\,\mathrm{II}$。</p>
+            <p>由面积元 $dA=\sqrt{\det g}\,du\,dv$ 和行列式求导公式，</p>
+            $$\delta(dA)=\tfrac12\operatorname{tr}(g^{-1}\delta g)\,dA=-2H\phi\,dA.$$
+            <p>积分就得到第一变分。由于 $\delta\mathcal E=2\gamma\delta A$，平衡要求 $\delta A(\phi)=0$ 对所有 $\phi$ 成立。如果某处 $H$ 非零，选一个只在该处附近非零的非负扰动，就能得到非零积分。反过来，$H=0$ 代入便有 $\delta A(\phi)=0$。</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- ================= SECTION 2: CATENOID STABILITY ================= -->
+      <section id="sec-stability" class="scroll-mt-20">
+        <div class="section-title">
+          <span>02</span>
+          <h2>两只圆环能拉开多远？</h2>
+        </div>
+
+        <h3 class="font-serif text-lg font-bold text-teal-950 mb-2">同一间距为什么会有两种悬链面？</h3>
+        <p class="text-slate-700">
+          两只同轴圆环的半径均为 $R$，位于 $z=\pm h$，相距 $d=2h$。记截面半径为 $r(z)$，腰半径为 $c=r(0)$。令 $t=h/c$，由悬链面的形状和边界条件 $r(h)=R$ 得
+        </p>
+        $$r(z)=c\cosh(z/c),\qquad \frac{d}{R}=\frac{2t}{\cosh t}.$$
+        <div class="math-card math-card-thm key-conclusion p-4 mb-5">
+          <p class="font-semibold text-teal-950">在失稳临界间距以内，同一对圆环有厚颈和细颈两种平衡形状。</p>
+          <p class="text-sm text-slate-700 mt-1">随 $t$ 增大，$d/R$ 先增大再减小。把最大间距记为 $d_*$。当 $0&lt;d&lt;d_*$ 时，同一间距对应两个不同的 $t$。由 $c=h/t$ 可知，较小的 $t$ 对应厚颈，较大的 $t$ 对应细颈。当 $d=d_*$ 时，两支合并。再拉开，就没有悬链面能连接两环。</p>
+        </div>
+
+        <div class="plot-pair mb-6">
+          <figure>
+            <img src="./figures/meridian.svg" width="550" height="410" loading="lazy" class="block w-full h-auto"
+                 alt="悬链面的轴截面，标出圆环半径 R、腰半径 c、任意高度的半径 r(z)、半间距 h 和全间距 d">
+            <figcaption>
+              <b>图 1　轴截面</b>绕虚线轴旋转任一侧的曲线，就得到悬链面。腰半径 $c$ 是最窄处到轴的距离。
+            </figcaption>
+          </figure>
+          <figure>
+            <img src="./figures/catenoid-branches.svg" width="550" height="410" loading="lazy" class="block w-full h-auto"
+                 alt="腰半径随全间距变化，青色厚颈支与橙色细颈支在临界点合并">
+            <figcaption>
+              <b>图 2　两支平衡解</b>沿 $d_0/R=1$ 的竖线看，上交点是厚颈解，下交点是细颈解。最右端是两支的合并点。
+            </figcaption>
+          </figure>
+        </div>
+        <details class="math-card math-card-proof derivation mb-6 text-sm text-slate-700">
+          <summary>推导悬链面的形状和最大间距</summary>
+          <div class="px-4 py-3 space-y-3">
+            <p>把母线的一小段弧长 $\sqrt{1+r'^2}\,dz$ 乘以截面周长 $2\pi r$，再积分得到旋转面积。</p>
+            $$A[r]=2\pi\int_{-h}^h r\sqrt{1+r'^2}\,dz.$$
+            <p>对 $L=r\sqrt{1+r'^2}$ 用 Euler–Lagrange 方程，得 $rr''=1+r'^2$。因为 $L$ 不显含 $z$，$L-r'L_{r'}$ 沿解为常数，化简后是 $r/\sqrt{1+r'^2}=c$。代回可得 $r''=r/c^2$，通解形如 $a e^{z/c}+b e^{-z/c}$。两端半径相同，故 $a=b$，且第一积分给出 $r(0)=c$。因此 $r(z)=c\cosh(z/c)$。</p>
+            <p>把 $r(h)=R$ 代入，得到 $d/R=2t/\cosh t$。求导有</p>
+            $$\frac{d}{dt}\left(\frac{2t}{\cosh t}\right)=2\operatorname{sech}t(1-t\tanh t).$$
+            <p>$t\tanh t$ 在 $t&gt;0$ 时严格递增，故峰顶是 $t_*\tanh t_*=1$ 的唯一正根。代入 $t_*\approx1.1997$，得到 $d_*/R\approx1.3255$ 与 $c_*/R=1/\cosh t_*\approx0.5524$。</p>
+          </div>
+        </details>
+
+        <h3 class="font-serif text-lg font-bold text-teal-950 mb-2">哪一支能经受小扰动？</h3>
+        <p class="text-slate-700">
+          固定两只圆环，对膜施加一个小的法向扰动 $\phi$。平衡时面积的一阶变化为零。要区分两支，考察面积的<strong>第二变分</strong>，其中 $K$ 是高斯曲率。
+        </p>
+        $$Q(\phi)=\int_S \bigl(|\nabla_S\phi|^2+2K\phi^2\bigr)\,dA.$$
+        <dl class="grid gap-3 sm:grid-cols-3 mb-4 text-sm">
+          <div class="math-card math-card-def p-4">
+            <dt class="font-semibold text-teal-950 mb-1">厚颈支稳定</dt>
+            <dd class="text-slate-700">对任意非零法向扰动都有 $Q(\phi)>0$。附近的形状面积更大。</dd>
+          </div>
+          <div class="math-card math-card-remark p-4">
+            <dt class="font-semibold text-teal-950 mb-1">细颈支不稳定</dt>
+            <dd class="text-slate-700">存在扰动使 $Q(\phi)<0$。沿这个方向轻推，面积就会减小。</dd>
+          </div>
+          <div class="math-card math-card-thm key-conclusion p-4">
+            <dt class="font-semibold text-teal-950 mb-1">临界时出现零模态</dt>
+            <dd class="text-slate-700">沿收腰方向有 $Q(\phi)=0$。继续算到三阶，仍能找到让面积减小的变形。</dd>
+          </div>
+        </dl>
+        <details class="math-card math-card-proof derivation mb-3 text-sm text-slate-700">
+          <summary>推导面积的第二变分</summary>
+          <div class="px-4 py-3 space-y-3">
+            <p>在正交单位主方向 $e_i$ 上，法向扰动后的切向量是 $T_i=(1-\varepsilon\phi\kappa_i)e_i+\varepsilon\phi_i\mathbf n$，其中 $\phi_i=e_i(\phi)$。写 $a_i=1-\varepsilon\phi\kappa_i$，新度量是 $T_i$ 的内积矩阵，其行列式为</p>
+            $$a_1^2a_2^2+\varepsilon^2(a_1^2\phi_2^2+a_2^2\phi_1^2).$$
+            <p>开平方并保留到二阶。用 $\kappa_1+\kappa_2=2H$、$\kappa_1\kappa_2=K$ 和 $\phi_1^2+\phi_2^2=|\nabla_S\phi|^2$，得到</p>
+            $$\frac{dA_\varepsilon}{dA}=1-2\varepsilon H\phi+\tfrac12\varepsilon^2\bigl(|\nabla_S\phi|^2+2K\phi^2\bigr)+O(\varepsilon^3).$$
+            <p>对面积积分取两次 $\varepsilon$ 导数就得到 $Q$。对梯度项分部积分，边界项因 $\phi|_{\partial S}=0$ 消失，可将 $Q$ 写成 $\int_S\phi(-\Delta_S+2K)\phi\,dA$。括号里的算子叫 Jacobi 算子，其最低特征值决定二阶稳定性。</p>
+          </div>
+        </details>
+        <details class="math-card math-card-proof derivation mb-6 text-sm text-slate-700">
+          <summary>判定悬链面的稳定性并查看零模态图</summary>
+          <div class="px-4 py-3 space-y-3">
+            <p>取 $v=z/c\in[-t,t]$。在等温坐标 $(\theta,v)$ 中，把度量 $I=c^2\cosh^2v\,(d\theta^2+dv^2)$ 和曲率 $K=-c^{-2}\operatorname{sech}^4v$ 代入，可得</p>
+            $$Q(\phi)=\int_0^{2\pi}\int_{-t}^t
+              \bigl(\phi_v^2+\phi_\theta^2-2\operatorname{sech}^2v\,\phi^2\bigr)\,dv\,d\theta.$$
+            <p>$u(v)=1-v\tanh v$ 满足 $-u''-2\operatorname{sech}^2v\,u=0$。当 $t=t_*$ 时，$u$ 在两端为零、在内部为正，因此是轴对称问题的第一 Dirichlet 特征函数，特征值为零。缩短区间会升高最低特征值，延长区间会降低它。所以 $t&lt;t_*$ 的厚颈支稳定，$t&gt;t_*$ 的细颈支失稳。随转角变化的扰动多出非负的 $\phi_\theta^2$ 项，因此最先失稳的模式是轴对称的。</p>
+            <figure>
+              <img src="./figures/critical-mode.svg" width="600" height="365" loading="lazy" class="block w-full h-auto"
+                   alt="临界悬链面的零模态，两端固定，箭头显示法向位移使腰部向内收缩">
+              <figcaption>
+                <b>图 3　临界零模态</b>沿法向收腰时，位移在圆环处为零，在腰部最大。虚线放大了形变，便于对照。
+              </figcaption>
+            </figure>
+            <p>当间距恰为 $d_*=2h_*$ 时，取固定两端的变形 $r_a(z)=a\cosh(z/a)+b(a)$，其中 $b(a)=R-a\cosh(h_*/a)$。由临界方程有 $b(c_*)=b'(c_*)=0$，而 $b''(c_*)&lt;0$。将 $r_a$ 代回面积的 Euler–Lagrange 表达式，得到</p>
+            $$\frac{d}{da}A[r_a]=-\frac{2\pi b(a)}{a}\int_{-h_*}^{h_*}\operatorname{sech}^2(z/a)\,\partial_a r_a(z)\,dz.$$
+            <p>积分在 $a=c_*$ 时为正，因为此时 $\partial_a r_a(z)=\cosh(v)\,u(v)$，其中 $v=z/c_*$。所以在临界点附近，面积导数的首项是 $(a-c_*)^2$ 乘一个正系数。积分后首项为三次，稍微减小 $a$ 就会降低面积。</p>
+          </div>
+        </details>
+
+        <h3 class="font-serif text-lg font-bold text-teal-950 mb-2">等面积和失稳为何发生在不同间距？</h3>
+        <div class="math-card math-card-thm key-conclusion p-4 mb-4">
+          <p class="font-semibold text-teal-950">厚颈支的面积比同一间距下的细颈支小。若再与两个圆盘比较呢？</p>
+          <p class="text-sm text-slate-700 mt-1">双圆盘的总面积恒为 $2\pi R^2$，厚颈膜的面积随间距增大而增大。超过等面积点后，双圆盘面积更小，厚颈膜却仍能经受小扰动。这段区间内的厚颈膜处于<strong>亚稳态</strong>。</p>
+        </div>
+        <figure>
+          <img src="./figures/area-comparison.svg" width="750" height="440" loading="lazy" class="block w-full h-auto"
+               alt="归一化面积与圆环全间距的关系，标出厚颈支与双圆盘的等面积点以及两支的失稳临界点">
+          <figcaption>
+            <b>图 4　面积比较</b>以双圆盘面积为单位，灰色点划线的高度恒为 $1$。实线越过这条线后，直到两支合并前，厚颈膜都处于亚稳态。
+          </figcaption>
+        </figure>
+        <dl class="grid sm:grid-cols-2 gap-4 my-4">
+          <div class="math-card math-card-def p-4">
+            <dt class="font-semibold text-teal-950 mb-2">等面积 $d_{\rm eq}\approx1.0554R$</dt>
+            <dd class="text-sm text-slate-700">再拉开，双圆盘面积更小，厚颈膜仍然稳定。</dd>
+          </div>
+          <div class="math-card math-card-remark p-4">
+            <dt class="font-semibold text-teal-950 mb-2">失稳临界 $d_*\approx1.3255R$</dt>
+            <dd class="text-sm text-slate-700">两支合并，腰半径仍有 $c_*\approx0.5524R$。</dd>
+          </div>
+        </dl>
+        <p class="text-slate-700">
+          失稳和夹断是两个时刻。到 $d_*$ 时，膜已经失稳，腰部仍有宽度。此后腰部继续收缩，膜才夹断，最终留下两个圆盘。
+          <a class="text-teal-800 underline" href="#ref-ito">双圆环实验记录</a>
+        </p>
+        <details class="math-card math-card-proof derivation mt-4 text-sm text-slate-700">
+          <summary>计算面积并比较厚颈、细颈和双圆盘</summary>
+          <div class="px-4 py-3 space-y-3">
+            <p>代入 $r=c\cosh(z/c)$、$r'=\sinh(z/c)$，以 $v=z/c$ 换元，旋转面积变成 $2\pi c^2\int_{-t}^t\cosh^2v\,dv=2\pi c^2(t+\sinh t\cosh t)$。再除以双圆盘面积 $2\pi R^2$ 并代入 $R=c\cosh t$，得到</p>
+            $$\frac{A_{\rm cat}}{2\pi R^2}=\tanh t+t\operatorname{sech}^2t.$$
+            <p>在厚颈支上，令右侧等于 $1$，得到 $d_{\rm eq}/R\approx1.0554$。沿任意一支，将面积对 $t$ 的导数除以间距对 $t$ 的导数，化简后得 $\dfrac{dA_{\rm cat}}{dd}=2\pi c$。同一间距下，厚颈的 $c$ 更大，因此随着 $d$ 增加，厚颈的面积增加得更快。两支到 $d_*$ 时面积相等，所以在此之前厚颈的面积一直更小。</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- ================= SECTION 3: RING EXPERIMENT ================= -->
+      <section id="sec-lab" class="scroll-mt-20">
+        <div class="section-title">
+          <span>03</span>
+          <h2>双圆环肥皂膜实验</h2>
+        </div>
+        <p class="text-sm text-slate-600 mb-5">
+          拖动间距滑块，对照实体膜（厚颈支）和橙色网格（细颈支）。先看双圆盘的面积何时更小，再看厚颈和细颈何时合并。超过临界间距后，模型直接切换到双圆盘，省略夹断过程。
+        </p>
+
+        <div data-lab="rings" class="bg-white rounded-2xl border border-[#d9e4e1] shadow-md overflow-hidden">
+          <!-- Lab Body: 3D Viewport + Controls -->
+          <div class="lab-body grid grid-cols-1 lg:grid-cols-12">
+            <template data-slot="viewport"></template>
+
+            <!-- Right Control & Math Panel -->
+            <div class="lab-panel min-w-0 lg:col-span-5 xl:col-span-4 p-5 bg-[#f7faf9] border-t lg:border-t-0 lg:border-l border-[#d9e4e1] flex flex-col justify-between space-y-5">
+
+              <!-- Model controls -->
+              <div class="space-y-4">
+                <!-- Double Ring Experiment -->
+                <div id="ctrl-rings" class="model-ctrl space-y-3">
+                  <div>
+                    <h3 class="font-serif text-base font-bold text-teal-950">双圆环肥皂膜稳定性实验</h3>
+                    <p class="text-xs text-slate-600 mt-1">
+                      圆环半径 $R=1$。将间距依次调到 $1.00$、$1.20$ 和 $1.34$。
+                    </p>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-2.5">
+                    <div class="flex justify-between items-center text-xs font-medium">
+                      <label for="slider-rings">全间距 $d=2h$</label>
+                      <output id="val-rings-d" for="slider-rings" class="font-mono text-teal-800 font-bold">0.900</output>
+                    </div>
+                    <input id="slider-rings" type="range" min="0.30" max="1.70" step="0.01" value="0.90" class="w-full" />
+
+                    <!-- Phase Badge -->
+                    <div id="rings-phase-badge" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg text-center bg-teal-50 text-teal-800 border border-teal-100">
+                      厚颈膜稳定，面积小于双圆盘
+                    </div>
+
+                    <!-- Area Readout -->
+                    <div class="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                      <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
+                        <div class="text-slate-600">厚颈膜面积</div>
+                        <div id="val-area-cat" class="font-bold text-teal-800 text-xs">—</div>
+                      </div>
+                      <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
+                        <div class="text-slate-600">双圆盘面积</div>
+                        <div class="font-bold text-slate-700 text-xs">6.283</div>
+                      </div>
+                    </div>
+
+                    <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer pt-0.5">
+                      <input id="chk-unstable-cat" type="checkbox" checked class="rounded text-teal-800 focus:ring-teal-800" />
+                      <span>叠加细颈解（橙色网格）</span>
+                    </label>
+                  </div>
+
+                  <!-- 2D Mini Chart for h(t) = t/cosh(t) -->
+                  <div class="bg-white p-2.5 rounded-xl border border-slate-200/80">
+                    <div class="text-[11px] font-semibold text-slate-500 mb-1 flex justify-between">
+                      <span>$h(t) = t/\cosh t$</span>
+                      <span class="font-mono text-[10px] text-teal-800">$d_*\approx 1.3255$</span>
+                    </div>
+                    <canvas id="rings-chart" class="w-full h-28 rounded bg-slate-50"></canvas>
+                    <p class="mt-1 text-[11px] text-slate-600">水平实线表示当前半间距，水平虚线表示上限。青点为厚颈解，橙点为细颈解。</p>
+                  </div>
+                </div>
+
+              </div>
+
+              <template data-slot="render"></template>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 4: PLATEAU PROBLEM ================= -->
+      <section id="sec-plateau" class="scroll-mt-20">
+        <div class="section-title">
+          <span>04</span>
+          <h2>从双圆环到 Plateau 问题</h2>
+        </div>
+        <p class="text-slate-700 mb-4">
+          前面的比较允许膜断成两个圆盘。如果要求膜始终连通呢？可以在两个圆盘中心各挖一个小孔，再用细管接起来。让管径趋于零，总面积就趋近双圆盘的面积。这说明，能无限接近某个面积，和能在允许的曲面中取到它，是两个问题。
+        </p>
+        <div class="math-card math-card-thm key-conclusion p-4">
+          <p class="font-semibold text-teal-950">给定边界和允许的曲面类型，面积的下确界能取到吗？</p>
+          <p class="text-sm text-slate-700 mt-1">
+            经典 Plateau 问题从一条长度有限的简单闭曲线 $\Gamma$ 出发，在以它为边界的圆盘型参数曲面中寻找面积最小者。Douglas 和 Radó 分别证明了这样的曲面存在。
+            <a class="text-teal-800 underline" href="#ref-white">经典存在性定理</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 5: WEIERSTRASS ================= -->
+      <section id="sec-weierstrass" class="scroll-mt-20">
+        <div class="section-title">
+          <span>05</span>
+          <h2>极小曲面的等温坐标与复表示</h2>
+        </div>
+        <p class="text-slate-700">
+          在<strong>等温坐标</strong> $(u,v)$ 中，两组坐标线彼此垂直，在两个方向的伸缩相同，即 $E=G=\lambda^2$、$F=0$。这时平均曲率与普通的拉普拉斯算子有一个简洁的关系。
+        </p>
+        <div class="math-card math-card-thm key-conclusion p-4 my-4">
+          <p class="font-semibold text-teal-950">在等温坐标下，极小曲面的三个坐标函数都是调和函数。</p>
+          $$\Delta X:=X_{uu}+X_{vv}=2\lambda^2 H\mathbf n.$$
+          <p class="text-sm text-slate-700">所以 $H=0$ 时，三个坐标分量分别满足拉普拉斯方程。由调和函数的极值原理，紧致无边曲面上的三个坐标分量都会是常数。因此，欧氏空间中的紧致极小曲面需要边界。</p>
+        </div>
+        <details class="math-card math-card-proof derivation mb-3 text-sm text-slate-700">
+          <summary>推导等温坐标下的拉普拉斯恒等式</summary>
+          <div class="px-4 py-3 space-y-3">
+            <p>对 $|X_u|^2=|X_v|^2$ 求 $u$ 导数，得 $X_{uu}\cdot X_u=X_{uv}\cdot X_v$。对 $X_u\cdot X_v=0$ 求 $v$ 导数，得 $X_{uv}\cdot X_v=-X_{vv}\cdot X_u$。两式合并，得到 $(X_{uu}+X_{vv})\cdot X_u=0$。交换 $u,v$ 同理，所以 $\Delta X$ 沿法向。</p>
+            <p>法向分量是 $X_{uu}\cdot\mathbf n+X_{vv}\cdot\mathbf n=L+N$。平均曲率是第二基本形式相对第一基本形式的迹的一半，因此 $L+N=2\lambda^2 H$。</p>
+          </div>
+        </details>
+        <details open class="math-card math-card-proof derivation text-sm text-slate-700">
+          <summary>用 Weierstrass 表示构造极小曲面</summary>
+          <div class="px-4 py-3 space-y-3">
+            <p>用 $w=u+iv$ 表示复参数，把 $z$ 留给空间中的高度。令 $\Psi=X_u-iX_v$。由调和性，$\partial_{\bar w}\Psi=(X_{uu}+X_{vv})/2=0$，所以 $\Psi$ 全纯。由等温性，$\Psi_1^2+\Psi_2^2+\Psi_3^2=|X_u|^2-|X_v|^2-2iX_u\cdot X_v=0$。</p>
+            <p>反过来，选取全纯函数 $f$ 和亚纯函数 $g$，让下面的向量函数在一个单连通区域内全纯，且处处非零。</p>
+            $$\Psi=\left(\tfrac12 f(1-g^2),\;\tfrac i2 f(1+g^2),\;fg\right).$$
+            <p>这样选的好处是，三个分量的平方和自动为零。逐项积分再取实部，就得到一个等温且调和的参数化，也就构造出了极小曲面。</p>
+            $$X(w)=X(w_0)+\operatorname{Re}\int_{w_0}^w\Psi(\zeta)\,d\zeta.$$
+          </div>
+        </details>
+
+        <h3 id="surface-lab" class="scroll-mt-20">换一组 $f,g$，会得到什么曲面？</h3>
+        <p class="text-slate-700 mb-5">前面固定圆环，考察悬链面的稳定性。现在放开边界，从悬链面出发，试着构造新的极小曲面。</p>
+        <div data-lab="bonnet" class="bg-white rounded-2xl border border-[#d9e4e1] shadow-md overflow-hidden">
+          <div class="surface-tabs" role="group" aria-label="选择极小曲面">
+            <button data-model="bonnet" aria-pressed="true" class="model-tab">悬链面 ↔ 螺旋面</button>
+            <button data-model="enneper" aria-pressed="false" class="model-tab">广义 Enneper 曲面</button>
+            <button data-model="scherk" aria-pressed="false" class="model-tab">Scherk 第一曲面</button>
+            <button data-model="noid" aria-pressed="false" class="model-tab">Jorge–Meeks 多端曲面</button>
+            <button data-model="gyroid" aria-pressed="false" class="model-tab">Gyroid 与三周期曲面</button>
+          </div>
+          <div class="weierstrass-data">
+            <div data-example="bonnet">
+              <div class="data-line"><b>改变相位</b><span>$f(w)=-e^{-i\theta}e^{-w}$</span><span>$g(w)=-e^w$</span></div>
+              <p>固定 $g$，把 $f$ 乘以模为 $1$ 的因子 $e^{-i\theta}$。曲面上的长度保持不变，空间中的形状却在改变。</p>
+            </div>
+            <div data-example="enneper" hidden>
+              <div class="data-line"><b>改变幂次</b><span>$f(w)=2$</span><span>$g(w)=w^{n-1}$</span></div>
+              <p>取 $n=2$ 就得到经典 Enneper 曲面。再试试 $n=3,4$，观察曲面绕竖直轴转过多大的角度会与自身重合。</p>
+            </div>
+            <div data-example="scherk" hidden>
+              <div class="data-line"><b>改用有理函数</b><span>$f(w)=\dfrac{4}{1-w^4}$</span><span>$g(w)=w$</span></div>
+              <p>沿用经典 Enneper 曲面的 $g$，把常数 $f$ 换成有理函数。在 $|w|&lt;1$ 内积分，得到 Scherk 第一曲面的一块基本图形。</p>
+            </div>
+            <div data-example="noid" hidden>
+              <div class="data-line"><b>增加曲面的端</b><span>$f(w)=\dfrac{2}{(w^n-1)^2}$</span><span>$g(w)=w^{n-1}$</span></div>
+              <p>与广义 Enneper 曲面相比，$g$ 没变，$f$ 却在单位圆上多了 $n$ 个二阶极点。靠近每个极点，曲面都会伸向无穷远，形成一个类似悬链面的端。</p>
+            </div>
+            <div data-example="gyroid" hidden>
+              <div class="data-line"><b>相位与空间周期</b><span>$f(w)=\dfrac{2e^{i\theta}}{\sqrt{1-14w^4+w^8}}$</span><span>$g(w)=w$</span></div>
+              <p>和悬链面到螺旋面的形变一样，改变相位会保留局部长度。这里还要让曲面沿三个独立方向周期性重复。选取下面三个特殊相位，比较孔道怎样连通。</p>
+            </div>
+          </div>
+
+          <!-- Lab Body: 3D Viewport + Controls -->
+          <div class="lab-body grid grid-cols-1 lg:grid-cols-12">
+            <template data-slot="viewport"></template>
+
+            <!-- Right Control & Math Panel -->
+            <div class="lab-panel min-w-0 lg:col-span-5 xl:col-span-4 p-5 bg-[#f7faf9] border-t lg:border-t-0 lg:border-l border-[#d9e4e1] flex flex-col justify-between space-y-5">
+
+              <!-- Model controls -->
+              <div class="space-y-4">
+                <!-- Panel 1: Bonnet Family -->
+                <div id="ctrl-bonnet" class="model-ctrl space-y-3">
+                  <div>
+                    <h3 class="font-serif text-base font-bold text-teal-950">Bonnet 单参数等距形变族</h3>
+                    <p class="text-xs text-slate-600 mt-1">
+                      拖动 $\theta$，观察一片沿母线剪开的悬链面如何局部等距地变为螺旋面。
+                    </p>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-2">
+                    <div class="flex justify-between items-center text-xs font-medium">
+                      <span>形变角 $\theta$</span>
+                      <span id="val-bonnet-theta" class="font-mono text-teal-800 font-bold">0.0° (悬链面)</span>
+                    </div>
+                    <input id="slider-bonnet" aria-label="形变角" type="range" min="0" max="90" step="0.5" value="0" class="w-full" />
+                    <div class="flex items-center gap-2 pt-1">
+                      <button id="btn-bonnet-play" class="flex-1 py-1.5 px-3 rounded-lg bg-teal-800 hover:bg-teal-900 text-white text-xs font-semibold transition">
+                        ▶ 自动循环播放
+                      </button>
+                      <button id="btn-bonnet-0" class="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium">0°</button>
+                      <button id="btn-bonnet-90" class="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium">90°</button>
+                    </div>
+                  </div>
+                  <div class="bg-teal-50/70 p-3 rounded-xl border border-teal-100 text-xs space-y-1 text-slate-700">
+                    <div class="font-semibold text-teal-800">形变中保持不变的量</div>
+                    <div class="formula">$I=\cosh^2 u\,(du^2+dv^2)$</div>
+                    <div class="formula">$K=-\operatorname{sech}^4 u,\quad H=0$</div>
+                  </div>
+                </div>
+
+                <!-- Panel 2: Generalized Enneper -->
+                <div id="ctrl-enneper" class="model-ctrl hidden space-y-3">
+                  <div>
+                    <h3 class="font-serif text-base font-bold text-teal-950">广义 Enneper 曲面</h3>
+                    <p class="text-xs text-slate-600 mt-1">
+                      取 $w=re^{i\varphi}$。增大 $r_{\max}$，再转动视角，寻找曲面的自交处。这个滑块只改变截取范围。
+                    </p>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-3">
+                    <div>
+                      <div class="text-xs font-medium mb-1.5">对称阶数 $n$</div>
+                      <div class="grid grid-cols-3 gap-1.5">
+                        <button data-n="2" class="enneper-n-btn py-1.5 rounded-lg text-xs font-semibold bg-teal-800 text-white">n = 2</button>
+                        <button data-n="3" class="enneper-n-btn py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">n = 3</button>
+                        <button data-n="4" class="enneper-n-btn py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">n = 4</button>
+                      </div>
+                    </div>
+                    <div class="space-y-1.5">
+                      <div class="flex justify-between text-xs font-medium">
+                        <span>极径截断 $r_{\max}$</span>
+                        <span id="val-enneper-r" class="font-mono text-teal-800 font-bold">1.15</span>
+                      </div>
+                      <input id="slider-enneper-r" aria-label="极径截断" type="range" min="0.5" max="1.9" step="0.01" value="1.15" class="w-full" />
+                    </div>
+                  </div>
+                  <div class="bg-teal-50/70 p-3 rounded-xl border border-teal-100 text-xs text-slate-700">
+                    <div class="font-semibold text-teal-800 mb-1">高斯曲率</div>
+                    <div class="formula">$K=\dfrac{-4(n-1)^2r^{2n-4}}{(1+r^{2n-2})^4}$</div>
+                  </div>
+                </div>
+
+                <!-- Panel 3: Scherk's First Surface -->
+                <div id="ctrl-scherk" class="model-ctrl hidden space-y-3">
+                  <div>
+                    <h3 class="font-serif text-base font-bold text-teal-950">Scherk 第一曲面（双周期）</h3>
+                    <p class="text-xs text-slate-600 mt-1">
+                      这里按 $z=\ln(\cos y/\cos x)$ 绘图。增大 $a$，让显示区域 $[-a,a]^2$ 向外扩展。观察哪两条边升高，哪两条边降低。
+                    </p>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-slate-200/80 space-y-2">
+                    <div class="flex justify-between text-xs font-medium">
+                      <span>正方形半边长 $a$ ($\to \pi/2 \approx 1.57$)</span>
+                      <span id="val-scherk-a" class="font-mono text-teal-800 font-bold">1.38</span>
+                    </div>
+                    <input id="slider-scherk-a" aria-label="正方形半边长" type="range" min="1.0" max="1.48" step="0.01" value="1.38" class="w-full" />
+                  </div>
+                  <div class="bg-teal-50/70 p-3 rounded-xl border border-teal-100 text-xs text-slate-700">
+                    <div class="font-semibold text-teal-800 mb-1">高斯曲率</div>
+                    <div class="formula">$K=\dfrac{-\sec^2 x\,\sec^2 y}{(1+\tan^2 x+\tan^2 y)^2}$</div>
+                  </div>
+                </div>
+
+                <div id="ctrl-noid" class="model-ctrl hidden space-y-3">
+                  <div>
+                    <h3>Jorge–Meeks 多端曲面</h3>
+                    <p>选 $n=2$ 找回悬链面，再增加端数。比较开口数与单位圆上的根数。</p>
+                  </div>
+                  <div class="choice-panel">
+                    <div class="choice-row" role="group" aria-label="端数 n">
+                      <button data-ends="2" aria-pressed="false">2 端</button>
+                      <button data-ends="3" aria-pressed="true">3 端</button>
+                      <button data-ends="4" aria-pressed="false">4 端</button>
+                      <button data-ends="5" aria-pressed="false">5 端</button>
+                      <button data-ends="6" aria-pressed="false">6 端</button>
+                    </div>
+                    <div class="root-view">
+                      <svg viewBox="-58 -58 116 116" role="img" aria-label="单位圆上均匀分布的复根">
+                        <path d="M-56 0H56M0 -56V56" stroke="#b2c7c3"/>
+                        <circle r="44" fill="none" stroke="#578e88" stroke-width="1.6"/>
+                        <g fill="#ae511d" stroke="white" stroke-width="1.5"></g>
+                      </svg>
+                      <div>$w^n=1$<output id="roots-label" aria-live="polite"></output></div>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="noid-cut">截取范围</label>
+                    <input id="noid-cut" type="range" min="0" max="100" value="60" class="w-full">
+                    <div class="range-ends"><span>靠近中央</span><span>向外延伸</span></div>
+                    <p>图中只截取了有限的一段。边缘标出截断位置，完整曲面没有这些边界。</p>
+                  </div>
+                </div>
+
+                <div id="ctrl-gyroid" class="model-ctrl hidden space-y-3">
+                  <div>
+                    <h3>Schwarz 与 Schoen 曲面</h3>
+                    <p>选择相位 $\theta$，观察同一族曲面的不同周期结构。</p>
+                  </div>
+                  <div class="choice-panel">
+                    <div class="choice-row" role="group" aria-label="曲面和相位">
+                      <button data-phase="D" aria-pressed="false">Schwarz D<span>0°</span></button>
+                      <button data-phase="G" aria-pressed="true">Gyroid<span>38.015°</span></button>
+                      <button data-phase="P" aria-pressed="false">Schwarz P<span>90°</span></button>
+                    </div>
+                    <p id="phase-note" aria-live="polite"></p>
+                  </div>
+                  <div>
+                    <div>显示范围</div>
+                    <div class="choice-row" role="group" aria-label="截取立方体的边长">
+                      <button data-span="0.75" aria-pressed="false">局部</button>
+                      <button data-span="1" aria-pressed="true">一个单元</button>
+                      <button data-span="1.4" aria-pressed="false">向外延展</button>
+                    </div>
+                    <p>图形由 Weierstrass 积分数值生成。三个选项分别截取边长为一个周期的 0.75 倍、1 倍和 1.4 倍的立方体。</p>
+                  </div>
+                </div>
+              </div>
+
+              <template data-slot="render"></template>
+
+            </div>
+          </div>
+        </div>
+
+        <details class="math-card math-card-proof derivation mt-4 text-sm text-slate-700">
+          <summary>从五组函数到图中的曲面</summary>
+          <div class="px-4 py-3 space-y-3">
+            <p>记 $F$ 为 $\Psi$ 的一个原函数，忽略平移就有 $X=\operatorname{Re}F$。前三组可直接写出原函数，后两组还要考虑极点和周期。</p>
+            <p><strong>悬链面与螺旋面</strong>　代入第一组函数得到</p>
+            $$F_\theta(w)=e^{-i\theta}\big(\cosh w,-i\sinh w,w\big).$$
+            <p>当 $\theta=0$ 时，实部是 $(\cosh u\cos v,\cosh u\sin v,u)$，即腰半径为 $1$ 的悬链面。当 $\theta=\pi/2$ 时，实部是 $(\sinh u\sin v,-\sinh u\cos v,v)$，即螺旋面。由于 $F'_\theta$ 只多了一个单位复因子，第一基本形式 $I=\tfrac12\sum_j|F'_{\theta,j}|^2(du^2+dv^2)$ 不变。这里把转角 $v$ 限制在一圈内，不要求两侧始终重合。</p>
+            <p><strong>广义 Enneper 曲面</strong>　三个分量都是幂函数或多项式，逐项积分得到</p>
+            $$F(w)=\left(w-\frac{w^{2n-1}}{2n-1},\;i\left(w+\frac{w^{2n-1}}{2n-1}\right),\;\frac{2w^n}{n}\right).$$
+            <p>令 $w=re^{i\varphi}$，第三个坐标就是 $z=\tfrac2n r^n\cos(n\varphi)$。沿参数圆走一周，高度恰好起伏 $n$ 次。</p>
+            <p><strong>Scherk 第一曲面</strong>　在单位圆盘内，选取在原点取值为零的分支，得到</p>
+            $$F(w)=\left(2\arctan w,\;2i\operatorname{artanh}w,\;\log\frac{1+w^2}{1-w^2}\right).$$
+            <p>前两个分量的实部满足 $\cos x=(1-|w|^2)/|1+w^2|$ 和 $\cos y=(1-|w|^2)/|1-w^2|$。取比值再取对数，正好得到第三个分量的实部 $z=\ln(\cos y/\cos x)$。演示只画中央这一块。</p>
+            <p><strong>Jorge–Meeks 多端曲面</strong>　令 $a_k=e^{2\pi i k/n}$，其中 $k=0,\ldots,n-1$。在 $a_k$ 附近，$w^n-1$ 的一次项是 $n a_k^{n-1}(w-a_k)$。因此 $\Psi$ 在这里有二阶极点，积分后会出现极点项与对数项。</p>
+            <p>绕极点一圈，积分的增量为 $2\pi i\,\operatorname{Res}_{a_k}\Psi$。代入可得留数向量</p>
+            $$\operatorname{Res}_{a_k}\Psi=\frac{2(n-1)}{n^2}\left(-\cos\frac{2\pi k}{n},\ \sin\frac{2\pi k}{n},\ 0\right).$$
+            <p>留数是实向量，所以增量的实部为零。这解释了为什么尽管参数域有孔，曲面仍能沿闭路接回原处。每个孔对应一个悬链型端。<a href="#ref-noid" class="text-teal-800 underline">多端曲面的构造</a></p>
+            <p><strong>三周期曲面</strong>　把平方根写作 $\eta^2=1-14w^4+w^8$，在对应的双层黎曼曲面上积分。取 $\theta=0$ 时的微分为 $\Psi_0\,dw$。沿闭路 $\gamma$ 走一圈，空间位置的增量为</p>
+            $$T_\theta(\gamma)=\operatorname{Re}\left(e^{i\theta}\oint_\gamma\Psi_0(w)\,dw\right).$$
+            <p>这些增量可以非零。若它们生成三维格子，就可以按格子向量平移，重复铺出整张曲面。以 D 曲面为 $0^\circ$，P 曲面为 $90^\circ$，Gyroid 在约 $38.015^\circ$ 处。局部等距并不保证任意相位都能拼出无自交的三周期曲面。<a href="#ref-gyroid" class="text-teal-800 underline">Schoen 对 Gyroid 的回顾</a></p>
+          </div>
+        </details>
+      </section>
+
+      <!-- ================= SECTION 6: HORIZONS ================= -->
+      <section id="sec-horizons" class="scroll-mt-20">
+        <div class="section-title">
+          <span>06</span>
+          <h2>极小曲面的延伸与应用</h2>
+        </div>
+
+        <p class="text-slate-700 mb-6">
+          从维数对解的限制，到薄膜交汇的角度，面积变分还可以帮助我们理解哪些现象？
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <!-- Card 1 -->
+          <article>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-800">PDE 与高维几何</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-teal-950 mb-2">Bernstein 定理与维数限制</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              定义在整个 $\mathbb R^n$ 上的极小图像，在 $n\le 7$ 时必为平面。到 $n=8$，就有了非平面的整体极小图像。
+            </p>
+          </article>
+
+          <!-- Card 2 -->
+          <article>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-800">理论物理</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-teal-950 mb-2">正质量定理与弦论世界面</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Schoen 和丘成桐在正质量定理的证明中用到了极小曲面的稳定性。弦论的 Nambu–Goto 作用量则用弦在时空中扫过的世界面面积描述运动。
+            </p>
+          </article>
+
+          <!-- Card 3 -->
+          <article>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-800">几何测度论</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-teal-950 mb-2">Plateau 定律与肥皂膜奇点</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              立方体线框里的三张膜沿交线以 <strong>$120^\circ$</strong> 相接，四条交线汇聚时形成约 <strong>$109.47^\circ$</strong> 的正四面体角。Jean Taylor 用几何测度论证明了这两种局部结构。
+            </p>
+          </article>
+
+          <!-- Card 4 -->
+          <article>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-800">材料与建筑</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-teal-950 mb-2">Gyroid 结构与慕尼黑奥运屋顶</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              把上一节的 Gyroid 单元沿三个方向重复，再给曲面加上厚度，就得到一种多孔结构，可用作轻量化材料的几何原型。建筑中的张拉结构也可借助肥皂膜模型找形，观察给定边界下薄膜怎样达到平衡。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= REFERENCES ================= -->
+      <section id="sec-conclusion" class="scroll-mt-20 pb-12">
+        <div class="references">
+          <p class="text-sm mb-4">
+            <a class="text-teal-800 underline" href="./肥皂膜与极小曲面-完整数学推导.md">阅读完整数学推导（Markdown）</a>
+          </p>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">参考文献 · References</h3>
+          <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-700">
+            <li id="ref-ito" class="scroll-mt-20">Masato Ito &amp; Taku Sato, <a class="text-teal-800 underline" href="https://doi.org/10.1088/0143-0807/31/2/013"><em>In situ observation of a soap-film catenoid</em></a>, European Journal of Physics, 2010.（双圆环肥皂膜的面积比较与破裂实验）</li>
+            <li>Gareth P. Alexander &amp; Thomas Machon, <a class="text-teal-800 underline" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7428034/"><em>A Björling representation for Jacobi fields on minimal surfaces and soap film instabilities</em></a>, Proceedings of the Royal Society A, 2020.（悬链面的 Jacobi 零模态）</li>
+            <li id="ref-white" class="scroll-mt-20">Brian White, <a class="text-teal-800 underline" href="https://arxiv.org/abs/1308.3325"><em>Lectures on Minimal Surface Theory</em></a>.（经典 Plateau 问题与拓扑约束）</li>
+            <li>Manfredo P. do Carmo, <em>Differential Geometry of Curves and Surfaces</em>, Prentice-Hall, 1976.（经典曲面论、第一变分与极小曲面入门）</li>
+            <li>Robert Osserman, <em>A Survey of Minimal Surfaces</em>, Dover Publications, 1986.（Weierstrass 表示与经典极小曲面综述）</li>
+            <li>Tristan Needham, <em>Visual Differential Geometry and Forms</em>, Princeton University Press, 2021.（微分几何的图解与几何直觉）</li>
+            <li>Tobias Holck Colding &amp; William P. Minicozzi II, <em>A Course in Minimal Surfaces</em>, AMS Graduate Studies in Mathematics, 2011.（现代极小曲面理论、稳定性与高维推广）</li>
+            <li id="ref-noid" class="scroll-mt-20">Eric W. Weisstein, <a href="https://mathworld.wolfram.com/Jorge-Meeksk-Noid.html" class="text-teal-800 underline"><em>Jorge-Meeks k-Noid</em></a>, MathWorld.（多端曲面的 Weierstrass 数据）</li>
+            <li id="ref-gyroid" class="scroll-mt-20">Alan H. Schoen, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3438568/" class="text-teal-800 underline"><em>Reflections concerning triply-periodic minimal surfaces</em></a>, 2012.（Schwarz 曲面、Gyroid 与相位）</li>
+          </ol>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#d9e4e1] py-6 text-center text-xs text-slate-500 bg-white/60">
+    微分几何课程分享　·　肥皂膜与极小曲面
+  </footer>
+
+  <dialog id="zoom" aria-label="放大查看插图">
+    <button type="button" aria-label="关闭">×</button>
+    <img alt="">
+    <div id="zoom-caption"></div>
+  </dialog>
+
+  <template id="viewport-template">
+    <!-- 3D Viewport -->
+    <div class="lg:col-span-7 xl:col-span-8 relative bg-[#0f172a] min-h-[380px] sm:min-h-[460px] lg:min-h-[540px]">
+      <div data-ui="three-container" class="absolute inset-0"></div>
+
+      <!-- Overlay Top-Left Hint -->
+      <div class="absolute top-3 left-3 pointer-events-none bg-slate-900/70 backdrop-blur-sm text-slate-200 text-[11px] px-2.5 py-1.5 rounded-lg border border-white/10">
+        拖动旋转 · 滚轮或双指缩放
+      </div>
+
+      <!-- Overlay Top-Right Reset Button -->
+      <button data-ui="btn-reset-cam" class="absolute top-3 right-3 bg-slate-900/75 hover:bg-slate-800 text-white text-xs px-3 py-1.5 rounded-lg border border-white/15 backdrop-blur-sm transition active:scale-95">
+        重置视角
+      </button>
+
+      <!-- Overlay Bottom Curvature Legend (shown in curvature mode) -->
+      <div data-ui="curvature-legend-box" class="absolute bottom-3 left-3 right-3 sm:right-auto sm:w-64 bg-slate-900/80 backdrop-blur-sm text-slate-200 p-2.5 rounded-lg border border-white/10 text-[11px]">
+        <div class="flex justify-between mb-1 font-mono">
+          <span>$K \approx 0$ (平坦)</span>
+          <span>$K \ll 0$ (强负曲率)</span>
+        </div>
+        <div class="h-2 w-full rounded-full curvature-legend"></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="render-template">
+    <!-- Global Rendering Controls -->
+    <div class="pt-4 border-t border-[#d9e4e1] space-y-3">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-400">渲染与显示模式</div>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button data-render="curvature" class="render-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-teal-800 text-white transition">
+          曲率热力图
+        </button>
+        <button data-render="soap" class="render-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+          肥皂膜虹彩
+        </button>
+        <button data-render="grid" class="render-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+          参数网格
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-600 pt-1">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input data-ui="chk-wire" type="checkbox" checked class="rounded text-teal-800" />
+          <span>金属丝边界 $\Gamma$</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input data-ui="chk-axes" type="checkbox" class="rounded text-teal-800" />
+          <span>坐标轴</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input data-ui="chk-autorotate" type="checkbox" checked class="rounded text-teal-800" />
+          <span>缓慢自转</span>
+        </label>
+      </div>
+    </div>
+  </template>
+
+  <!-- ================= JAVASCRIPT ================= -->
+  <script>
+    // =========================================================================
+    // 1. Mobile TOC and Active Section Highlighting
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Each lab gets independent controls, including its own rendered math.
+      document.querySelectorAll('template[data-slot]').forEach(slot => {
+        const template = document.getElementById(slot.dataset.slot + '-template');
+        slot.replaceWith(template.content.cloneNode(true));
+      });
+      // Render KaTeX across the document
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      // Mobile TOC toggle
+      const mobileBtn = document.getElementById('mobile-toc-btn');
+      const mobileMenu = document.getElementById('mobile-toc-menu');
+      if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener('click', () => {
+          const hidden = mobileMenu.classList.toggle('hidden');
+          mobileBtn.setAttribute('aria-expanded', String(!hidden));
+          mobileBtn.textContent = hidden ? '展开章节 ▾' : '收起章节 ▴';
+        });
+        mobileMenu.querySelectorAll('a').forEach(a => {
+          a.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+            mobileBtn.textContent = '展开章节 ▾';
+          });
+        });
+      }
+
+      const links = [...document.querySelectorAll('#desktop-toc a')];
+      const chapters = links.map(a => document.querySelector(a.hash));
+      function markChapter() {
+        let current = 0;
+        chapters.forEach((chapter, i) => {
+          if (chapter.getBoundingClientRect().top <= innerHeight * .28) current = i;
+        });
+        links.forEach((a, i) => {
+          if (i === current) a.setAttribute('aria-current', 'location');
+          else a.removeAttribute('aria-current');
+        });
+      }
+      window.addEventListener('scroll', markChapter, { passive: true });
+      window.addEventListener('resize', markChapter);
+      markChapter();
+
+      // Keep captions and rendered equations available when projecting a figure.
+      const zoom = document.getElementById('zoom');
+      document.querySelectorAll('figure img').forEach(img => {
+        const button = document.createElement('button');
+        button.className = 'zoom-trigger';
+        button.setAttribute('aria-label', '放大查看' + img.alt);
+        img.replaceWith(button);
+        button.append(img);
+        button.addEventListener('click', () => {
+          const target = zoom.querySelector('img');
+          target.src = img.src;
+          target.alt = img.alt;
+          document.getElementById('zoom-caption').innerHTML =
+            button.nextElementSibling.innerHTML;
+          zoom.showModal();
+        });
+      });
+      zoom.addEventListener('click', e => {
+        if (e.target === zoom || e.target.closest('button')) zoom.close();
+      });
+    });
+
+    // =========================================================================
+    // 2. Custom Orbit Controller (Mouse + Touch, No External Dependencies)
+    // =========================================================================
+    class SimpleOrbitController {
+      constructor(camera, domElement) {
+        this.camera = camera;
+        this.domElement = domElement;
+        this.target = new THREE.Vector3(0, 0, 0);
+
+        // Spherical coordinates
+        this.radius = 5.2;
+        this.theta = Math.PI * 0.25; // azimuth
+        this.phi = Math.PI * 0.405;   // polar
+
+        this.targetRadius = this.radius;
+        this.targetTheta = this.theta;
+        this.targetPhi = this.phi;
+
+        this.isDragging = false;
+        this.prevX = 0;
+        this.prevY = 0;
+        this.pinchDist = 0;
+        this.autoRotate = true;
+
+        this._bindEvents();
+        this.update(true);
+      }
+
+      reset(radius = 5.2, theta = Math.PI * 0.25, phi = Math.PI * 0.405) {
+        this.targetRadius = radius;
+        this.targetTheta = theta;
+        this.targetPhi = phi;
+      }
+
+      _bindEvents() {
+        const el = this.domElement;
+
+        // Mouse events
+        el.addEventListener('mousedown', (e) => {
+          this.isDragging = true;
+          this.prevX = e.clientX;
+          this.prevY = e.clientY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!this.isDragging) return;
+          const dx = e.clientX - this.prevX;
+          const dy = e.clientY - this.prevY;
+          this.prevX = e.clientX;
+          this.prevY = e.clientY;
+          this.targetTheta -= dx * 0.008;
+          this.targetPhi = Math.max(0.08, Math.min(Math.PI - 0.08, this.targetPhi - dy * 0.008));
+        });
+
+        window.addEventListener('mouseup', () => {
+          this.isDragging = false;
+        });
+
+        el.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const factor = e.deltaY > 0 ? 1.08 : 0.92;
+          this.targetRadius = Math.max(1.8, Math.min(14, this.targetRadius * factor));
+        }, { passive: false });
+
+        // Touch events
+        el.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            this.isDragging = true;
+            this.prevX = e.touches[0].clientX;
+            this.prevY = e.touches[0].clientY;
+          } else if (e.touches.length === 2) {
+            this.isDragging = false;
+            this.pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: false });
+
+        el.addEventListener('touchmove', (e) => {
+          e.preventDefault();
+          if (e.touches.length === 1 && this.isDragging) {
+            const dx = e.touches[0].clientX - this.prevX;
+            const dy = e.touches[0].clientY - this.prevY;
+            this.prevX = e.touches[0].clientX;
+            this.prevY = e.touches[0].clientY;
+            this.targetTheta -= dx * 0.009;
+            this.targetPhi = Math.max(0.08, Math.min(Math.PI - 0.08, this.targetPhi - dy * 0.009));
+          } else if (e.touches.length === 2) {
+            const dist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            if (this.pinchDist > 0) {
+              const scale = this.pinchDist / dist;
+              this.targetRadius = Math.max(1.8, Math.min(14, this.targetRadius * scale));
+            }
+            this.pinchDist = dist;
+          }
+        }, { passive: false });
+
+        el.addEventListener('touchend', () => {
+          this.isDragging = false;
+          this.pinchDist = 0;
+        });
+      }
+
+      update(immediate = false) {
+        if (this.autoRotate && !this.isDragging) {
+          this.targetTheta += 0.004;
+        }
+        const damp = immediate ? 1 : 0.14;
+        this.radius += (this.targetRadius - this.radius) * damp;
+        this.theta += (this.targetTheta - this.theta) * damp;
+        this.phi += (this.targetPhi - this.phi) * damp;
+
+        const sinPhi = Math.sin(this.phi);
+        this.camera.position.set(
+          this.target.x + this.radius * sinPhi * Math.sin(this.theta),
+          this.target.y + this.radius * Math.cos(this.phi),
+          this.target.z + this.radius * sinPhi * Math.cos(this.theta)
+        );
+        this.camera.lookAt(this.target);
+      }
+    }
+
+    // =========================================================================
+    // 3. Independent 3D labs
+    // =========================================================================
+    function mountLab(root) {
+      const LabState = {
+        model: root.dataset.lab,
+        renderMode: 'curvature',  // 'curvature' | 'soap' | 'grid'
+        showWire: true,
+        showAxes: false,
+        autoRotate: true,
+        // Model parameters
+        bonnetThetaDeg: 0,
+        bonnetPlaying: false,
+        bonnetDir: 1,
+        ringsH: 0.45,
+        ringsShowUnstable: true,
+        enneperN: 2,
+        enneperR: 1.15,
+        scherkA: 1.38,
+        ends: 3, cutoff: .25,
+        phase: 'G', span: 1
+      };
+
+      let scene, camera, renderer, orbit, surfaceGroup, axesHelper;
+
+      // Color mapping for Gaussian curvature K <= 0
+      function curvatureToColor(K, scale = 1.0) {
+        const mag = Math.min(1, Math.sqrt(Math.abs(K) / scale));
+        const middle = new THREE.Color(0x43c1b3);
+        return mag < .5
+          ? new THREE.Color(0xe2faf6).lerp(middle, mag * 2)
+          : middle.lerp(new THREE.Color(0x006769), mag * 2 - 1);
+      }
+
+      // Iridescent soap-film vertex color tint
+      function soapIridescentColor(uNorm, vNorm) {
+        const c = new THREE.Color();
+        const hue = (0.52 + 0.32 * Math.sin(uNorm * Math.PI * 2 + vNorm * Math.PI)) % 1.0;
+        c.setHSL(hue < 0 ? hue + 1 : hue, 0.72, 0.68);
+        return c;
+      }
+
+      function makeSurfaceMaterial() {
+        let mat;
+        if (LabState.renderMode === 'soap') {
+          mat = new THREE.MeshPhongMaterial({
+            vertexColors: true,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.62,
+            shininess: 140,
+            specular: new THREE.Color(0xffffff),
+            depthWrite: false
+          });
+        } else if (LabState.renderMode === 'grid') {
+          mat = new THREE.MeshPhongMaterial({
+            color: 0xf8fafc,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.92,
+            shininess: 35,
+            polygonOffset: true,
+            polygonOffsetFactor: 1,
+            polygonOffsetUnits: 1
+          });
+        } else {
+          mat = new THREE.MeshPhongMaterial({
+            vertexColors: true,
+            side: THREE.DoubleSide,
+            shininess: 55,
+            specular: new THREE.Color(0x334155)
+          });
+        }
+        return mat;
+      }
+
+      // Helper: build parametric mesh + parameter grid + boundary wire
+      function buildParametricSurface({ uMin, uMax, vMin, vMax, uSteps, vSteps, evalFn, kScale = 1.0, closedU = false }) {
+        const positions = [];
+        const colors = [];
+        const indices = [];
+
+        const gridPts = [];
+
+        for (let i = 0; i <= uSteps; i++) {
+          const uNorm = i / uSteps;
+          const u = uMin + uNorm * (uMax - uMin);
+          const row = [];
+          for (let j = 0; j <= vSteps; j++) {
+            const vNorm = j / vSteps;
+            const v = vMin + vNorm * (vMax - vMin);
+            const { x, y, z, K } = evalFn(u, v);
+            // Map math (x, y, z) -> Three.js (x, z, -y) so Z is vertical UP
+            const px = x, py = z, pz = -y;
+            positions.push(px, py, pz);
+            row.push(new THREE.Vector3(px, py, pz));
+
+            let col;
+            if (LabState.renderMode === 'curvature') {
+              col = curvatureToColor(K, kScale);
+            } else if (LabState.renderMode === 'soap') {
+              col = soapIridescentColor(uNorm, vNorm);
+            } else {
+              col = new THREE.Color(0xe2e8f0);
+            }
+            colors.push(col.r, col.g, col.b);
+          }
+          gridPts.push(row);
+        }
+
+        for (let i = 0; i < uSteps; i++) {
+          for (let j = 0; j < vSteps; j++) {
+            const a = i * (vSteps + 1) + j;
+            const b = (i + 1) * (vSteps + 1) + j;
+            const c = (i + 1) * (vSteps + 1) + (j + 1);
+            const d = i * (vSteps + 1) + (j + 1);
+            indices.push(a, b, d);
+            indices.push(b, c, d);
+          }
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+
+        const mat = makeSurfaceMaterial();
+        const group = new THREE.Group();
+        const mesh = new THREE.Mesh(geo, mat);
+        group.add(mesh);
+
+        // Add parameter grid lines if in 'grid' mode
+        if (LabState.renderMode === 'grid') {
+          const linePositions = [];
+          const uStride = Math.max(1, Math.floor(uSteps / 18));
+          const vStride = Math.max(1, Math.floor(vSteps / 14));
+
+          for (let i = 0; i <= uSteps; i += uStride) {
+            for (let j = 0; j < vSteps; j++) {
+              const p1 = gridPts[i][j], p2 = gridPts[i][j + 1];
+              linePositions.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+            }
+          }
+          for (let j = 0; j <= vSteps; j += vStride) {
+            for (let i = 0; i < uSteps; i++) {
+              const p1 = gridPts[i][j], p2 = gridPts[i + 1][j];
+              linePositions.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+            }
+          }
+          const lineGeo = new THREE.BufferGeometry();
+          lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+          const lineMat = new THREE.LineBasicMaterial({ color: 0x08615c, transparent: true, opacity: 0.72 });
+          group.add(new THREE.LineSegments(lineGeo, lineMat));
+        }
+
+        // The rings model supplies its own circular frames.
+        if (LabState.showWire && LabState.model !== "rings") {
+          const wireMat = new THREE.MeshStandardMaterial({
+            color: 0xe2e8f0,
+            metalness: 0.85,
+            roughness: 0.25
+          });
+
+          const addTubeFromPoints = (pts, closed = false) => {
+            if (pts.length < 2) return;
+            const curve = new THREE.CatmullRomCurve3(pts, closed);
+            const tubeGeo = new THREE.TubeGeometry(curve, Math.min(120, pts.length * 2), 0.024, 8, closed);
+            group.add(new THREE.Mesh(tubeGeo, wireMat));
+          };
+
+          // Top & bottom v boundaries
+          const botPts = [], topPts = [];
+          for (let i = 0; i <= uSteps; i++) {
+            botPts.push(gridPts[i][0]);
+            topPts.push(gridPts[i][vSteps]);
+          }
+          if (LabState.model !== 'enneper') {
+            addTubeFromPoints(botPts, closedU);
+            addTubeFromPoints(topPts, closedU);
+          }
+
+          // Left & right u boundaries if not closed in u
+          if (!closedU) {
+            const leftPts = [], rightPts = [];
+            for (let j = 0; j <= vSteps; j++) {
+              leftPts.push(gridPts[0][j]);
+              rightPts.push(gridPts[uSteps][j]);
+            }
+            if (LabState.model === 'enneper') {
+              addTubeFromPoints(rightPts.slice(0,-1), true);
+            } else {
+              addTubeFromPoints(leftPts, false);
+              addTubeFromPoints(rightPts, false);
+            }
+          }
+        }
+
+        return group;
+      }
+
+      // Solve t / cosh(t) = h for double-ring catenoid
+      // Maximum occurs at t* ≈ 1.199678640257734, hMax ≈ 0.6627434193491816
+      const T_STAR = 1.199678640257734;
+      const H_MAX = T_STAR / Math.cosh(T_STAR);
+
+      function solveCatenoidRoots(h) {
+        if (h > H_MAX) return null;
+        if (h === H_MAX) return { tStable: T_STAR, tUnstable: null };
+        // Root 1 in (0, T_STAR) - stable catenoid
+        let lo = 0.0001, hi = T_STAR;
+        for (let i = 0; i < 40; i++) {
+          const mid = 0.5 * (lo + hi);
+          if (mid / Math.cosh(mid) < h) lo = mid; else hi = mid;
+        }
+        const tStable = 0.5 * (lo + hi);
+
+        // Root 2 in (T_STAR, 10) - unstable catenoid
+        lo = T_STAR; hi = 10.0;
+        for (let i = 0; i < 40; i++) {
+          const mid = 0.5 * (lo + hi);
+          if (mid / Math.cosh(mid) > h) lo = mid; else hi = mid;
+        }
+        const tUnstable = 0.5 * (lo + hi);
+
+        return { tStable, tUnstable };
+      }
+
+      // Draw 2D mini chart for Double Ring experiment
+      function drawRingsChart(h, roots) {
+        const canvas = root.querySelector('#rings-chart');
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width, H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        const padL = 24, padR = 10, padT = 10, padB = 18;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const tMax = 4.5, hTop = 0.9;
+
+        const toX = t => padL + (t / tMax) * plotW;
+        const toY = val => padT + (1 - val / hTop) * plotH;
+
+        // Axes
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, H - padB);
+        ctx.lineTo(W - padR, H - padB);
+        ctx.stroke();
+
+        // Critical horizontal dashed line hMax
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = '#586a70';
+        ctx.beginPath();
+        ctx.moveTo(padL, toY(H_MAX));
+        ctx.lineTo(W - padR, toY(H_MAX));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Curve h(t) = t / cosh(t)
+        ctx.strokeStyle = '#126e68';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const t = (i / 100) * tMax;
+          const yVal = t / Math.cosh(t);
+          const px = toX(t), py = toY(yVal);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Current h line
+        ctx.strokeStyle = '#233f45';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padL, toY(h));
+        ctx.lineTo(W - padR, toY(h));
+        ctx.stroke();
+
+        // Plot roots
+        if (roots) {
+          // Stable root
+          ctx.fillStyle = roots.tUnstable === null ? '#586a70' : '#008679';
+          ctx.beginPath();
+          ctx.arc(toX(roots.tStable), toY(h), 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Unstable root
+          if (roots.tUnstable !== null && roots.tUnstable <= tMax) {
+            ctx.fillStyle = '#b8551c';
+            ctx.beginPath();
+            ctx.arc(toX(roots.tUnstable), toY(h), 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Labels
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12px monospace';
+        ctx.fillText('0', padL - 10, H - padB + 3);
+        ctx.fillText('t', W - 14, H - 5);
+        ctx.fillText('h', 6, padT + 8);
+      }
+
+      // Cache only the current shape. Changing materials never reintegrates it.
+      let cachedShape, cacheKey;
+      function multiPatchModel() {
+        const {model,ends,cutoff,phase,span,renderMode,showWire} = LabState;
+        const noid = model === 'noid';
+        const key = noid ? [ends,cutoff].join(':') : [phase,span].join(':');
+        if (key !== cacheKey) {
+          cachedShape = noid ? WeierstrassMeshes.noid(ends,cutoff)
+                              : WeierstrassMeshes.periodic(phase,span);
+          cacheKey = key;
+        }
+        const {points,indices,rim,grid} = cachedShape;
+        const group = new THREE.Group();
+        const geo = new THREE.BufferGeometry();
+        const positions=[], normals=[], colors=[];
+        let radius=0, peak=0;
+        for (const vertex of points) {
+          const [x,y,z]=vertex, K=vertex[6];
+          radius=Math.max(radius,Math.hypot(x,y,z));
+          peak=Math.max(peak,-K);
+        }
+        const scale = noid ? 1.7/radius : 1.065/(span*(phase==='P'?2:4));
+        for (const [x,y,z,a,b,c,K] of points) {
+          positions.push(scale*x,scale*z,-scale*y);
+          const L=Math.hypot(a,b,c)||1;
+          normals.push(a/L,c/L,-b/L);
+          const col=renderMode==='soap' ? soapIridescentColor(x/radius,y/radius)
+                                         : curvatureToColor(K,peak);
+          colors.push(col.r,col.g,col.b);
+        }
+        geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+        geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+        geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+        geo.setIndex(indices);
+        group.add(new THREE.Mesh(geo,makeSurfaceMaterial()));
+        function lines(pairs,color) {
+          const g=new THREE.BufferGeometry();
+          g.setAttribute('position',geo.getAttribute('position'));
+          g.setIndex(pairs);
+          group.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color})));
+        }
+        if (renderMode==='grid') lines(grid,0x08615c);
+        if (showWire) lines(rim,0xbee8db);
+        return group;
+      }
+
+      function frameModel() {
+        if (LabState.model==='noid') orbit.reset(5.2,.19,.68);
+        else if (LabState.model==='gyroid') orbit.reset(5.2,.55,1.12);
+        else orbit.reset();
+      }
+
+      // Clear & rebuild current 3D model
+      function rebuildModel() {
+        if (!surfaceGroup) return;
+        while (surfaceGroup.children.length > 0) {
+          const obj = surfaceGroup.children[0];
+          surfaceGroup.remove(obj);
+          obj.traverse(child => {
+            if (child.geometry) child.geometry.dispose();
+            if (child.material) {
+              if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+              else child.material.dispose();
+            }
+          });
+        }
+
+        // Toggle curvature legend visibility
+        const legendBox = root.querySelector('[data-ui=curvature-legend-box]');
+        if (legendBox) {
+          legendBox.style.display = LabState.renderMode === 'curvature' ? 'block' : 'none';
+        }
+
+        const multi=LabState.model==='noid'||LabState.model==='gyroid';
+        if (multi) {
+          surfaceGroup.add(multiPatchModel());
+        }
+        else if (LabState.model === 'bonnet') {
+          const th = (LabState.bonnetThetaDeg * Math.PI) / 180;
+          const cosT = Math.cos(th), sinT = Math.sin(th);
+          const meshGroup = buildParametricSurface({
+            uMin: -Math.PI, uMax: Math.PI,
+            vMin: -1.15, vMax: 1.15,
+            uSteps: 64, vSteps: 36,
+            kScale: 1.0,
+            closedU: LabState.bonnetThetaDeg === 0,
+            // Grid coordinates are (angle, height), so w = height + i angle.
+            evalFn: (u, v) => {
+              const ch = Math.cosh(v), sh = Math.sinh(v);
+              const x = cosT * ch * Math.cos(u) + sinT * sh * Math.sin(u);
+              const y = cosT * ch * Math.sin(u) - sinT * sh * Math.cos(u);
+              const z = v * cosT + u * sinT;
+              const K = -1 / Math.pow(ch, 4);
+              return { x: x * 0.56, y: y * 0.56, z: z * 0.56, K };
+            }
+          });
+          surfaceGroup.add(meshGroup);
+        }
+        else if (LabState.model === 'rings') {
+          const h = LabState.ringsH;
+          const roots = solveCatenoidRoots(h);
+          const badge = root.querySelector('#rings-phase-badge');
+          const areaCatEl = root.querySelector('#val-area-cat');
+
+          const scale = 1.45; // Visual scale
+
+          // Always draw the two metallic rings if wire is enabled
+          if (LabState.showWire) {
+            const ringGeo = new THREE.TorusGeometry(1 * scale, 0.028, 12, 72);
+            const ringMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
+            const topRing = new THREE.Mesh(ringGeo, ringMat);
+            topRing.rotation.x = Math.PI / 2;
+            topRing.position.y = h * scale;
+            const botRing = topRing.clone();
+            botRing.position.y = -h * scale;
+            surfaceGroup.add(topRing, botRing);
+          }
+
+          if (roots) {
+            const t1 = roots.tStable;
+            const c1 = h / t1;
+            const areaCat = 2 * Math.PI * c1 * c1 * (t1 + Math.sinh(t1) * Math.cosh(t1));
+            if (areaCatEl) areaCatEl.textContent = areaCat.toFixed(3);
+
+            if (roots.tUnstable === null) {
+              badge.textContent = '临界悬链面，两支解合并';
+              badge.className = 'text-xs font-semibold px-2.5 py-1.5 rounded-lg text-center bg-slate-100 text-slate-700 border border-slate-200';
+            } else if (areaCat < 2 * Math.PI) {
+              badge.textContent = '厚颈膜稳定，面积小于双圆盘';
+              badge.className = 'text-xs font-semibold px-2.5 py-1.5 rounded-lg text-center bg-teal-50 text-teal-800 border border-teal-100';
+            } else {
+              badge.textContent = '厚颈膜仍稳定，双圆盘面积更小';
+              badge.className = 'text-xs font-semibold px-2.5 py-1.5 rounded-lg text-center bg-orange-50 text-orange-800 border border-orange-100';
+            }
+
+            // Stable catenoid
+            const stableGroup = buildParametricSurface({
+              uMin: 0, uMax: Math.PI * 2,
+              vMin: -h, vMax: h,
+              uSteps: 64, vSteps: 32,
+              kScale: 1.8,
+              closedU: true,
+              evalFn: (u, z) => {
+                const r = c1 * Math.cosh(z / c1);
+                const K = -1 / (c1 * c1 * Math.pow(Math.cosh(z / c1), 4));
+                return { x: r * Math.cos(u) * scale, y: r * Math.sin(u) * scale, z: z * scale, K };
+              }
+            });
+            surfaceGroup.add(stableGroup);
+
+            // Optional unstable catenoid wireframe
+            if (LabState.ringsShowUnstable && roots.tUnstable !== null) {
+              const t2 = roots.tUnstable;
+              const c2 = h / t2;
+              const uSteps = 40, vSteps = 20;
+              const pts = [];
+              for (let i = 0; i <= uSteps; i++) {
+                const u = (i / uSteps) * Math.PI * 2;
+                const row = [];
+                for (let j = 0; j <= vSteps; j++) {
+                  const z = -h + (j / vSteps) * 2 * h;
+                  const r = c2 * Math.cosh(z / c2);
+                  row.push(new THREE.Vector3(r * Math.cos(u) * scale, z * scale, -r * Math.sin(u) * scale));
+                }
+                pts.push(row);
+              }
+              const wirePos = [];
+              for (let i = 0; i <= uSteps; i += 4) {
+                for (let j = 0; j < vSteps; j++) {
+                  wirePos.push(pts[i][j].x, pts[i][j].y, pts[i][j].z, pts[i][j+1].x, pts[i][j+1].y, pts[i][j+1].z);
+                }
+              }
+              for (let j = 0; j <= vSteps; j += 4) {
+                for (let i = 0; i < uSteps; i++) {
+                  wirePos.push(pts[i][j].x, pts[i][j].y, pts[i][j].z, pts[i+1][j].x, pts[i+1][j].y, pts[i+1][j].z);
+                }
+              }
+              const wGeo = new THREE.BufferGeometry();
+              wGeo.setAttribute('position', new THREE.Float32BufferAttribute(wirePos, 3));
+              const wMat = new THREE.LineBasicMaterial({ color: 0xffb263, transparent: true, opacity: 0.93, depthTest: false, depthWrite: false });
+              const overlay = new THREE.LineSegments(wGeo, wMat);
+              overlay.renderOrder = 2;
+              surfaceGroup.add(overlay);
+            }
+          } else {
+            // Beyond the static threshold, show the two disks after pinch-off.
+            if (areaCatEl) areaCatEl.textContent = '无悬链面';
+            badge.textContent = '超过失稳临界，显示双圆盘';
+            badge.className = 'text-xs font-semibold px-2.5 py-1.5 rounded-lg text-center bg-slate-100 text-slate-700 border border-slate-200';
+
+            const diskGeo = new THREE.CircleGeometry(1 * scale, 64);
+            const diskMat = new THREE.MeshPhongMaterial({
+              color: LabState.renderMode === 'soap' ? 0x67e8f9 : 0xe2faf6,
+              side: THREE.DoubleSide,
+              transparent: LabState.renderMode === 'soap',
+              opacity: LabState.renderMode === 'soap' ? 0.55 : 0.92,
+              shininess: 90
+            });
+            const topDisk = new THREE.Mesh(diskGeo, diskMat);
+            topDisk.rotation.x = -Math.PI / 2;
+            topDisk.position.y = h * scale;
+            const botDisk = topDisk.clone();
+            botDisk.position.y = -h * scale;
+            surfaceGroup.add(topDisk, botDisk);
+          }
+
+          drawRingsChart(h, roots);
+        }
+        else if (LabState.model === 'enneper') {
+          const n = LabState.enneperN;
+          const rMax = LabState.enneperR;
+          // Keep the rim in frame as higher powers grow, preserving all proportions.
+          const maxRadius = Math.hypot(rMax + rMax**(2*n-1)/(2*n-1), 2*rMax**n/n);
+          const scale = Math.min(1, 2 / maxRadius);
+          const meshGroup = buildParametricSurface({
+            uMin: 0, uMax: rMax,
+            vMin: 0, vMax: Math.PI * 2,
+            uSteps: 36, vSteps: 80,
+            kScale: 4.0,
+            closedU: false,
+            evalFn: (r, phi) => {
+              const p = 2 * n - 1;
+              const x = r * Math.cos(phi) - (Math.pow(r, p) / p) * Math.cos(p * phi);
+              const y = -r * Math.sin(phi) - (Math.pow(r, p) / p) * Math.sin(p * phi);
+              const z = (2 / n) * Math.pow(r, n) * Math.cos(n * phi);
+              const num = 4 * (n - 1) * (n - 1) * Math.pow(r, 2 * n - 4);
+              const den = Math.pow(1 + Math.pow(r, 2 * n - 2), 4);
+              const K = -num / den;
+              return { x: x * scale, y: y * scale, z: z * scale, K };
+            }
+          });
+          surfaceGroup.add(meshGroup);
+        }
+        else if (LabState.model === 'scherk') {
+          const a = LabState.scherkA;
+          const meshGroup = buildParametricSurface({
+            uMin: -a, uMax: a,
+            vMin: -a, vMax: a,
+            uSteps: 56, vSteps: 56,
+            kScale: 1.5,
+            closedU: false,
+            evalFn: (x, y) => {
+              const z = Math.log(Math.cos(y) / Math.cos(x));
+              const secX = 1 / Math.cos(x), secY = 1 / Math.cos(y);
+              const tanX = Math.tan(x), tanY = Math.tan(y);
+              const K = -(secX * secX * secY * secY) / Math.pow(1 + tanX * tanX + tanY * tanY, 2);
+              return { x: x * 0.72, y: y * 0.72, z: z * 0.72, K };
+            }
+          });
+          surfaceGroup.add(meshGroup);
+        }
+      }
+
+      // Initialize Three.js scene
+      function initThreeLab() {
+        const container = root.querySelector('[data-ui=three-container]');
+        if (!container) return;
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x122c31);
+
+        const width = container.clientWidth || 600;
+        const height = container.clientHeight || 460;
+        camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height);
+        container.appendChild(renderer.domElement);
+
+        // Lighting
+        const amb = new THREE.AmbientLight(0xffffff, 0.55);
+        scene.add(amb);
+
+        const dir1 = new THREE.DirectionalLight(0xffffff, 0.65);
+        dir1.position.set(5, 8, 6);
+        scene.add(dir1);
+
+        const dir2 = new THREE.DirectionalLight(0xa9e2de, 0.29);
+        dir2.position.set(-6, -4, -5);
+        scene.add(dir2);
+
+        const dir3 = new THREE.DirectionalLight(0xe2f2f0, 0.17);
+        dir3.position.set(0, -6, 6);
+        scene.add(dir3);
+
+        surfaceGroup = new THREE.Group();
+        scene.add(surfaceGroup);
+
+        axesHelper = new THREE.AxesHelper(2.4);
+        axesHelper.visible = LabState.showAxes;
+        scene.add(axesHelper);
+
+        orbit = new SimpleOrbitController(camera, renderer.domElement);
+        orbit.autoRotate = LabState.autoRotate;
+
+        // Responsive resize
+        const onResize = () => {
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          if (w > 0 && h > 0) {
+            camera.aspect = w / h;
+            camera.zoom = .9 * Math.min(1, camera.aspect);
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+          }
+          if (LabState.model === 'rings') {
+            drawRingsChart(LabState.ringsH, solveCatenoidRoots(LabState.ringsH));
+          }
+        };
+        window.addEventListener('resize', onResize);
+        if ('ResizeObserver' in window) {
+          new ResizeObserver(onResize).observe(container);
+        }
+
+        onResize();
+        bindLabControls();
+        rebuildModel();
+        // Skip offscreen rendering and keep the two sets of controls independent.
+        if ('IntersectionObserver' in window) {
+          visible = false;
+          new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            renderer.setAnimationLoop(visible ? animateLoop : null);
+          }).observe(container);
+        } else {
+          renderer.setAnimationLoop(animateLoop);
+        }
+      }
+
+      function bindLabControls() {
+        const wireLabel=root.querySelector('[data-ui=chk-wire]').nextElementSibling;
+        const defaultWireLabel=wireLabel.innerHTML;
+        // Model tabs
+        root.querySelectorAll('.model-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetModel = btn.dataset.model;
+            LabState.model = targetModel;
+            wireLabel.innerHTML = ['noid','gyroid'].includes(targetModel) ? '截断边缘' : defaultWireLabel;
+            frameModel();
+            LabState.bonnetPlaying = false;
+            const playBtn = root.querySelector('#btn-bonnet-play');
+            if (playBtn) playBtn.textContent = '▶ 自动循环播放';
+
+            root.querySelectorAll('.model-tab').forEach(b => {
+              const active = b.dataset.model === targetModel;
+              b.setAttribute('aria-pressed', String(active));
+            });
+
+            root.querySelectorAll('[data-example]').forEach(data => {
+              data.hidden = data.dataset.example !== targetModel;
+            });
+            root.querySelectorAll('.model-ctrl').forEach(panel => {
+              panel.classList.toggle('hidden', panel.id !== 'ctrl-' + targetModel);
+            });
+
+            rebuildModel();
+          });
+        });
+
+        // Render mode buttons
+        root.querySelectorAll('.render-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            LabState.renderMode = btn.dataset.render;
+            root.querySelectorAll('.render-mode-btn').forEach(b => {
+              const active = b.dataset.render === LabState.renderMode;
+              b.className = active
+                ? 'render-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-teal-800 text-white transition'
+                : 'render-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition';
+            });
+            rebuildModel();
+          });
+        });
+
+        if (LabState.model === 'rings') bindRingControls();
+        else bindSurfaceControls();
+
+        // Global toggles
+        root.querySelector('[data-ui=chk-wire]').addEventListener('change', (e) => {
+          LabState.showWire = e.target.checked;
+          rebuildModel();
+        });
+        root.querySelector('[data-ui=chk-axes]').addEventListener('change', (e) => {
+          LabState.showAxes = e.target.checked;
+          if (axesHelper) axesHelper.visible = LabState.showAxes;
+        });
+        root.querySelector('[data-ui=chk-autorotate]').addEventListener('change', (e) => {
+          LabState.autoRotate = e.target.checked;
+          if (orbit) orbit.autoRotate = LabState.autoRotate;
+        });
+        root.querySelector('[data-ui=btn-reset-cam]').addEventListener('click', () => {
+          if (orbit) frameModel();
+        });
+      }
+
+      function bindRingControls() {
+        // Double rings controls
+        const sliderRings = root.querySelector('#slider-rings');
+        const valRings = root.querySelector('#val-rings-d');
+        sliderRings.addEventListener('input', (e) => {
+          const distance = parseFloat(e.target.value);
+          LabState.ringsH = distance / 2;
+          valRings.textContent = distance.toFixed(3);
+          rebuildModel();
+        });
+        root.querySelector('#chk-unstable-cat').addEventListener('change', (e) => {
+          LabState.ringsShowUnstable = e.target.checked;
+          rebuildModel();
+        });
+      }
+
+      function bindSurfaceControls() {
+        root.querySelector('[data-phase=G] span').textContent =
+          (WeierstrassMeshes.angle*180/Math.PI).toFixed(3)+'°';
+        const phaseNotes = {
+          D:'沿孔道向里看。每个交汇处通向四个方向，排列方式类似金刚石晶格。',
+          G:'旋转立方体，沿弯曲的孔道看进去。曲面把空间分成两套互不连通、各自贯通的通道。',
+          P:'从正面看，一个周期单元的六个面都有开口。相邻单元的孔道沿三个坐标轴接通。'
+        };
+        function describeShape() {
+          const n=LabState.ends;
+          const dots=root.querySelector('.root-view g');
+          dots.replaceChildren();
+          for(let k=0;k<n;k++) {
+            const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+            const t=2*Math.PI*k/n;
+            dot.setAttribute('cx',44*Math.cos(t));
+            dot.setAttribute('cy',-44*Math.sin(t));
+            dot.setAttribute('r',5);
+            dots.append(dot);
+          }
+          root.querySelector('#roots-label').textContent=n+' 个根，间隔 '+(360/n)+'°';
+          root.querySelector('#phase-note').textContent=phaseNotes[LabState.phase];
+        }
+        describeShape();
+        for (const key of ['ends','span','phase']) {
+          const buttons=root.querySelectorAll('[data-'+key+']');
+          buttons.forEach(btn=>btn.addEventListener('click',()=>{
+            buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+            LabState[key]=key==='phase'?btn.dataset.phase:Number(btn.dataset[key]);
+            describeShape();
+            rebuildModel();
+          }));
+        }
+        root.querySelector('#noid-cut').addEventListener('input',e=>{
+          LabState.cutoff=.4-.0025*Number(e.target.value);
+          rebuildModel();
+        });
+
+        // Bonnet controls
+        const sliderBonnet = root.querySelector('#slider-bonnet');
+        const valBonnet = root.querySelector('#val-bonnet-theta');
+        const updateBonnetLabel = (deg) => {
+          let tag = '';
+          if (deg === 0) tag = ' (悬链面)';
+          else if (deg === 90) tag = ' (螺旋面)';
+          valBonnet.textContent = deg.toFixed(1) + '°' + tag;
+        };
+        sliderBonnet.addEventListener('input', (e) => {
+          LabState.bonnetThetaDeg = parseFloat(e.target.value);
+          updateBonnetLabel(LabState.bonnetThetaDeg);
+          rebuildModel();
+        });
+        root.querySelector('#btn-bonnet-play').addEventListener('click', (e) => {
+          LabState.bonnetPlaying = !LabState.bonnetPlaying;
+          e.target.textContent = LabState.bonnetPlaying ? '⏸ 暂停形变' : '▶ 自动循环播放';
+        });
+        root.querySelector('#btn-bonnet-0').addEventListener('click', () => {
+          LabState.bonnetPlaying = false;
+          root.querySelector('#btn-bonnet-play').textContent = '▶ 自动循环播放';
+          LabState.bonnetThetaDeg = 0;
+          sliderBonnet.value = 0;
+          updateBonnetLabel(0);
+          rebuildModel();
+        });
+        root.querySelector('#btn-bonnet-90').addEventListener('click', () => {
+          LabState.bonnetPlaying = false;
+          root.querySelector('#btn-bonnet-play').textContent = '▶ 自动循环播放';
+          LabState.bonnetThetaDeg = 90;
+          sliderBonnet.value = 90;
+          updateBonnetLabel(90);
+          rebuildModel();
+        });
+
+        // Enneper controls
+        root.querySelectorAll('.enneper-n-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            LabState.enneperN = parseInt(btn.dataset.n, 10);
+            root.querySelectorAll('.enneper-n-btn').forEach(b => {
+              const active = parseInt(b.dataset.n, 10) === LabState.enneperN;
+              b.className = active
+                ? 'enneper-n-btn py-1.5 rounded-lg text-xs font-semibold bg-teal-800 text-white'
+                : 'enneper-n-btn py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+            });
+            rebuildModel();
+          });
+        });
+        root.querySelector('#slider-enneper-r').addEventListener('input', (e) => {
+          LabState.enneperR = parseFloat(e.target.value);
+          root.querySelector('#val-enneper-r').textContent = LabState.enneperR.toFixed(2);
+          rebuildModel();
+        });
+
+        // Scherk controls
+        root.querySelector('#slider-scherk-a').addEventListener('input', (e) => {
+          LabState.scherkA = parseFloat(e.target.value);
+          root.querySelector('#val-scherk-a').textContent = LabState.scherkA.toFixed(2);
+          rebuildModel();
+        });
+      }
+
+      let visible = true;
+      function animateLoop() {
+        if (!visible) return;
+
+        // Bonnet auto-play animation
+        if (LabState.model === 'bonnet' && LabState.bonnetPlaying) {
+          LabState.bonnetThetaDeg += 0.5 * LabState.bonnetDir;
+          if (LabState.bonnetThetaDeg >= 90) {
+            LabState.bonnetThetaDeg = 90;
+            LabState.bonnetDir = -1;
+          } else if (LabState.bonnetThetaDeg <= 0) {
+            LabState.bonnetThetaDeg = 0;
+            LabState.bonnetDir = 1;
+          }
+          const slider = root.querySelector('#slider-bonnet');
+          const label = root.querySelector('#val-bonnet-theta');
+          if (slider) slider.value = LabState.bonnetThetaDeg;
+          if (label) {
+            let tag = LabState.bonnetThetaDeg === 0 ? ' (悬链面)' : (LabState.bonnetThetaDeg === 90 ? ' (螺旋面)' : '');
+            label.textContent = LabState.bonnetThetaDeg.toFixed(1) + '°' + tag;
+          }
+          rebuildModel();
+        }
+
+        if (orbit) orbit.update();
+        if (renderer && scene && camera) {
+          renderer.render(scene, camera);
+        }
+      }
+
+      initThreeLab();
+    }
+
+    window.addEventListener('load', () => {
+      document.querySelectorAll('[data-lab]').forEach(root => {
+        try {
+          mountLab(root);
+        } catch (error) {
+          console.error(error);
+          const viewport = root.querySelector('[data-ui=three-container]');
+          viewport.classList.add('unavailable');
+          viewport.textContent = '当前浏览器无法启动 3D 视图。请检查 WebGL 和硬件加速设置。';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

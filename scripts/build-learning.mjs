@@ -11,7 +11,7 @@ const escape = text => String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;',
 // 站内品牌名：全站统一为英文简称，与 index.html 保持一致。
 const BRAND = 'Darren';
 
-// 每个分类一个目录：notes.json 存 Markdown 笔记，readings.json 存 PDF 讲义。
+// 每个分类一个目录。interactive.json 索引独立网页，构建时保留其原始内容和交互。
 const collections = [
   { id: 'embodied-ai', title: 'Embodied AI', unit: '篇笔记', type: 'notes' },
   {
@@ -25,6 +25,12 @@ const collections = [
     title: '偏微分方程',
     unit: '份讲义',
     type: 'readings',
+  },
+  {
+    id: 'differential-geometry',
+    title: '微分几何',
+    unit: '份交互讲义',
+    type: 'interactive',
   },
 ];
 
@@ -233,6 +239,16 @@ for (const collection of collections) {
   const dir = path.join(root, collection.dir);
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, `${collection.type}.json`), 'utf8'));
 
+  if (collection.type === 'interactive') {
+    const items = manifest.map(({ slug, title, description, category }, index) => {
+      const file = path.join(dir, `${slug}.html`);
+      if (!fs.existsSync(file)) throw new Error(`Missing interactive page: ${file}`);
+      return entry(index, `learning/${collection.id}/${slug}.html`, title, description, category);
+    });
+    summary.push(section(collection, items.length, items));
+    continue;
+  }
+
   if (collection.type === 'notes') {
     const items = [];
     for (let index = 0; index < manifest.length; index++) {
@@ -267,7 +283,7 @@ const main = `<main class="wrap learning-page">
   <h1>Learning</h1>
 ${summary.join('\n')}
 </main>`;
-fs.writeFileSync(path.join(root, 'learning.html'), page('Learning', '具身智能、强化学习与偏微分方程的学习笔记：模型架构、论文阅读与讲义整理。', main));
+fs.writeFileSync(path.join(root, 'learning.html'), page('Learning', '具身智能、强化学习、偏微分方程与微分几何的学习笔记、讲义和交互演示。', main));
 
 // Commit the generated CSS, fonts and reader so GitHub Pages needs no runtime or CDN.
 function vendor(from, to) {
