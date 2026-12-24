@@ -1,11 +1,4 @@
-// research 页展示视频（guitar-loop.mp4，无音轨）。这个模块负责弹吉他声：
-// 合成与滤波逻辑沿用原版，入口从「点按钮弹一个和弦」改成
-// 「鼠标移入画面时播放视频并按节拍弹和弦；移开后播完当前一轮循环再停」。
-// 视频本身 muted + 无 autoplay，全程由 play()/pause() 控制。
-//
-// 自动播放策略：AudioContext 必须在用户手势里创建/恢复，鼠标移入属于
-// 用户激活，所以第一次移入通常就能出声；若被策略挡下（部分浏览器对
-// 非点击交互更严格），会提示「请再移入一次」，再次移入时解锁成功。
+// Research 页的 3D 动画为无声视频。画面独立播放，原有拨弦声跟随视频进度。
 export const chords = [
   { name: 'Em', notes: [40, 47, 52, 55, 59, 64] },
   { name: 'C', notes: [48, 52, 55, 60, 64] },
@@ -46,13 +39,13 @@ export function createPluckSamples(sampleRate, midi) {
 
 export function setupGuitarAudio(root) {
   const video = root.querySelector('video.motion-art');
+  const button = root.querySelector('.motion-study');
   const status = root.querySelector('#guitar-status');
   const Context = window.AudioContext || window.webkitAudioContext;
-  if (!Context || !video) return;
+  if (!button || !video) return;
 
   let context;
   let output;
-  let queue = Promise.resolve();
   const buffers = new Map();
   const voices = new Set();
 
@@ -92,13 +85,12 @@ export function setupGuitarAudio(root) {
       source.start(start + index * .13);
     });
   }
-  // 每个视频循环内弹几个和弦。视频 10.3s，取 4 拍 ≈ 每 2.6s 一个和弦。
-  const beatsPerLoop = 4;
-  let lastBeat = -1;
-  let unlocked = false;
-  let frame = null;
 
-  function ensureContext() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let lastBeat = -1;
+  let frame;
+
+  async function ensureContext() {
     if (context) return context.resume();
     context = new Context();
     // Round off the bright pluck transient for a softer, fingerpicked timbre.
@@ -114,103 +106,66 @@ export function setupGuitarAudio(root) {
     return context.resume();
   }
 
-  function beatAtVideo() {
-    const duration = video.duration || 10.3;
-    return Math.floor((video.currentTime / duration) * beatsPerLoop);
-  }
-
-  // 悬停 = 播放视频 + 出声；移开 = 播完当前一轮循环再停。
-  // 视频 muted + 无 autoplay，纯靠 play()/pause() 驱动；
-  // AudioContext 在首次 mouseenter 时创建（mousemove 属用户激活）。
-  //
-  // 注意：视频带 loop 属性，**永远不会触发 ended 事件**，所以「播完一轮再停」
-  // 只能靠监测 currentTime 回绕（见 tick 里的回绕检测），不能等 ended。
-  const figure = video.closest('.motion-study') || video;
-  // 鼠标已移开、正在等这一轮播完
-  let pendingStop = false;
-
-  function start() {
-    if (document.hidden) return;
-    pendingStop = false;
-    if (video.paused) video.play().catch(() => {});
-    // rAF 循环必须一直跑着：即使还没解锁声音，也要靠它监测回绕来实现
-    // 「播完这一轮再停」，所以这里不能在 !unlocked 时提前 return。
-    if (frame === null) frame = requestAnimationFrame(tick);
-  }
-
-  // 立即停：直接暂停并静音。用于立即中止（页面隐藏、解锁失败等）。
-  function stopNow() {
-    pendingStop = false;
-    if (!video.paused) video.pause();
-    stopVoices();
-    if (frame !== null) cancelAnimationFrame(frame);
-    frame = null;
-  }
-
-  // 延迟停：等当前这一轮循环播完再停。鼠标移开时用。
-  // 这里不动任何 DOM 状态 —— 画面上已经没有状态图标（2026-10-12 用户要求去掉），
-  // 所以只需置标志位，等 tick 检测到回绕后由 stopNow() 收尾。
-  function stopAfterLoop() {
-    if (video.paused || !Number.isFinite(video.duration) || video.duration <= 0) {
-      stopNow();
-      return;
-    }
-    pendingStop = true;
-  }
-
-  // 按视频进度推进和弦：视频循环时 currentTime 归零，节拍号也跟着归零，
-  // 所以接缝之后自然续上下一个和弦，不会因时间跳变而漏拍或连击。
   function tick() {
+    if (video.paused || document.hidden) return;
     frame = requestAnimationFrame(tick);
-    if (document.hidden || video.paused) return;
-    const beat = beatAtVideo();
-    // 循环回绕时 beat 会突然变小 —— 这就是「一轮播完」的信号。
-    if (pendingStop && lastBeat >= 0 && beat < lastBeat) {
-      stopNow();
-      return;
-    }
-    if (!unlocked) return;
-    if (beat === lastBeat) return;
-    // 回绕时把lastBeat 退回一拍，避免瞬间叠三个和弦。
-    if (lastBeat >= 0 && beat < lastBeat) lastBeat = beat - 1;
+    if (context?.state !== 'running' || !Number.isFinite(video.duration)) return;
+    const beat = Math.floor(video.currentTime / video.duration * chords.length);
+    if (beat === lastBeat || beat >= chords.length) return;
     lastBeat = beat;
-    const chord = chords[beat % chords.length];
-    queue = queue.then(async () => {
-      await context.resume();
-      if (document.hidden || video.paused) return;
-      playChord(chord);
-      // 无样式消费者（状态图标已删），保留作为调试钩子：
-      // 自动化验证靠读 video.dataset.chord 判断和弦是否还在推进。
-      video.dataset.chord = chord.name;
-      status.textContent = '';
-    }).catch(() => {});
+    playChord(chords[beat]);
+    video.dataset.chord = chords[beat].name;
   }
 
-  // 第一次悬停当作解锁手势（mousemove 算用户激活，AudioContext 能 resume）。
-  function unlockAndStart() {
-    if (unlocked) { start(); return; }
-    queue = queue.then(() => ensureContext()).then(() => {
-      unlocked = true;
-      lastBeat = beatAtVideo() - 1;
-      status.textContent = '';
-      start();
-    }).catch(() => {
-      unlocked = false;
-      stopNow();
-      status.textContent = '声音暂时无法播放，请再移入一次。';
+  function start(loop) {
+    if (document.hidden) return;
+    video.loop = loop;
+    status.textContent = '';
+    // 悬停时浏览器可能一直挂起音频，不能让视频等待 resume()。
+    if (Context) ensureContext().catch(() => {});
+    video.play().catch(error => {
+      if (error.name !== 'AbortError') status.textContent = '动画暂时无法播放。';
     });
   }
 
-  figure.addEventListener('mouseenter', unlockAndStart);
-  figure.addEventListener('mouseleave', stopAfterLoop);
-  // 键盘路径用立即停：焦点移走时用户多半已经看别处去了，等一轮太久。
-  figure.addEventListener('focus', unlockAndStart);
-  figure.addEventListener('blur', stopNow);
-  // 页面切走/切回标签时立刻停，理由同上——用户已经不在看了。
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopNow(); });
+  video.addEventListener('playing', () => {
+    if (video.paused) return;
+    button.setAttribute('aria-pressed', 'true');
+    cancelAnimationFrame(frame);
+    tick();
+  });
+  video.addEventListener('pause', () => {
+    cancelAnimationFrame(frame);
+    stopVoices();
+    button.setAttribute('aria-pressed', 'false');
+  });
+  video.addEventListener('ended', () => {
+    lastBeat = -1;
+    video.currentTime = 0;
+  });
+
+  // 移出时取消循环，由视频自然播到结尾。触屏和键盘通过按钮播放一轮。
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse' && !reducedMotion.matches) start(true);
+  });
+  button.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') video.loop = false;
+  });
+  button.addEventListener('click', () => {
+    if (video.paused) {
+      start(false);
+    } else if (video.loop && context?.state === 'suspended') {
+      // 首次点击解锁被浏览器拦下的声音，从第一帧对齐。
+      video.currentTime = 0;
+      lastBeat = -1;
+      start(false);
+    } else {
+      video.pause();
+    }
+  });
+  button.addEventListener('blur', () => video.pause());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
 }
 
-// 这个模块以前由 intro.mjs 调用；intro.mjs 随 SVG 动画一起删了，
-// 所以改成模块自己启动。type="module" 是 defer 的，此时 DOM 已就绪。
 const studies = document.querySelector('.motion-studies');
 if (studies) setupGuitarAudio(studies);

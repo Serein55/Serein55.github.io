@@ -27,19 +27,14 @@
     <h1>Research</h1>
   </div>
 
-  <section class="motion-studies" aria-label="机械手弹吉他视频">
-    <div class="motion-scenes">
-      <figure class="motion-study">
-        <!-- 默认暂停，所以给一张首帧海报：暂停时画面有明确的「未在动」质感，
-             不然首帧和播放第一帧几乎一样，肉眼看不出差别。
-             poster 还会顺手解决「视频未加载时的空白」。 -->
-        <video class="motion-art" src="guitar-loop.mp4" poster="guitar-poster.jpg"
-               muted loop playsinline preload="metadata" tabindex="0"
-               aria-label="机械手弹奏民谣吉他的循环动画，鼠标移入时播放"></video>
-        <span class="visually-hidden" id="guitar-status" role="status"></span>
-      </figure>
-    </div>
-  </section>
+  <figure class="motion-studies">
+    <button class="motion-study" type="button" aria-pressed="false"
+            aria-label="播放或暂停机械手弹奏木吉他的三维动画">
+      <video class="motion-art" src="guitar-loop.mp4" poster="guitar-poster.jpg"
+             width="1440" height="810" muted playsinline preload="none" aria-hidden="true"></video>
+    </button>
+    <figcaption id="guitar-status" role="status"></figcaption>
+  </figure>
 </main>
 
 <script type="module" src="guitar-audio.mjs"></script>
