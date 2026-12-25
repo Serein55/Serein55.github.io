@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Darren · Research</title>
 <meta name="description" content="甘仁达的研究方向与项目记录。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='none' stroke='%23288773' stroke-width='3' d='M2 16C2-14 30 46 30 16S2 46 2 16Z'/%3E%3Ccircle cx='24' cy='7' r='3' fill='%23cf9a40'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="research.css">
 </head>
@@ -27,17 +28,24 @@
     <h1>Research</h1>
   </div>
 
-  <figure class="motion-studies">
-    <button class="motion-study" type="button" aria-pressed="false"
-            aria-label="播放或暂停机械手弹奏木吉他的三维动画">
-      <video class="motion-art" src="guitar-loop.mp4" poster="guitar-poster.jpg"
-             width="1440" height="810" muted playsinline preload="none" aria-hidden="true"></video>
+  <figure class="harmonics" aria-label="李萨如曲线与六根琴弦">
+    <canvas aria-hidden="true"></canvas>
+    <button class="orbit" type="button" aria-label="拨响当前琴弦。拖动或按方向键旋转曲线，Home 键复位。">
+      <span class="tracer" aria-hidden="true"></span>
     </button>
-    <figcaption id="guitar-status" role="status"></figcaption>
+    <div class="strings" role="group" aria-label="拨弦听音程，也可以按数字键 1 到 6。弦上的菱形标记可触发泛音。">
+      <button type="button" aria-label="同度，一比一" aria-keyshortcuts="1">1:1</button>
+      <button type="button" aria-label="大三度，五比四" aria-keyshortcuts="2">5:4</button>
+      <button type="button" aria-label="纯四度，四比三" aria-keyshortcuts="3">4:3</button>
+      <button type="button" aria-label="纯五度，三比二" aria-keyshortcuts="4">3:2</button>
+      <button type="button" aria-label="大六度，五比三" aria-keyshortcuts="5">5:3</button>
+      <button type="button" aria-label="八度，二比一" aria-keyshortcuts="6">2:1</button>
+    </div>
+    <figcaption role="status"></figcaption>
   </figure>
 </main>
 
-<script type="module" src="guitar-audio.mjs"></script>
+<script type="module" src="harmonics.mjs"></script>
 
 </body>
 </html>

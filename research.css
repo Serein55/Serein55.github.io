@@ -1,48 +1,98 @@
 .research-layout {
   display: grid;
-  grid-template-columns: minmax(0, .72fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, .68fr) minmax(0, 1fr);
   align-content: center;
   align-items: center;
   gap: clamp(32px, 3vw, 56px);
-  padding-block: clamp(64px, 7vw, 120px) 72px;
+  padding-block: clamp(36px, 5vh, 72px) 68px;
 }
-.research-copy { max-width: 520px; }
-.research-copy p { text-wrap: pretty; }
-.motion-studies { width: 100%; max-width: 760px; min-width: 0; }
 
-/* 交互区域和画面重合，键盘焦点显示在画面外。 */
-.motion-study {
+.harmonics {
+  --spacing: clamp(22px, 1.65vw, 27px);
+  --margin: 6%;
+  position: relative;
+  width: 100%;
+  max-width: 810px;
+  min-width: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pinch-zoom;
+}
+.harmonics canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.harmonics button {
+  position: relative;
   display: block;
   width: 100%;
   border: 0;
-  border-radius: 12px;
-  background: #163030;
+  background: transparent;
+  font: inherit;
+}
+.harmonics button:focus-visible {
+  outline: 1px dashed var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.orbit {
+  aspect-ratio: 1.82;
+  cursor: grab;
+}
+.orbit:active { cursor: grabbing; }
+.tracer {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle at 35% 30%, #fffce6, #f6cd7a 32%, #ac7126 67%, #725020);
+  box-shadow: 0 0 5px #ffdc8f, 0 0 14px 4px #f9c55980;
+}
+.strings {
+  margin-inline: var(--margin);
+  color: #657972;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.strings button {
+  height: var(--spacing);
+  text-align: left;
+  line-height: var(--spacing);
+  color: inherit;
   cursor: pointer;
-  box-shadow: 0 12px 32px -18px rgb(20 49 46 / 32%);
-  transition: box-shadow .35s ease;
 }
-.motion-art {
-  display: block;
+.strings button:is(:hover,:focus-visible,[aria-current="true"]) { color: #236b5a; }
+.harmonics figcaption {
+  position: absolute;
+  top: 100%;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  border-radius: inherit;
+  text-align: center;
+  font-size: 13px;
+  color: var(--soft);
 }
-.motion-study[aria-pressed="true"] { box-shadow: 0 18px 44px -16px rgb(20 49 46 / 36%); }
-.motion-study:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
-#guitar-status { color: var(--soft); font-size: 14px; }
-@media (prefers-reduced-motion: reduce) {
-  .motion-study { transition: none; }
-}
-
 @media (min-width: 1700px) {
-  .research-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .research-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
 }
-@media (max-width: 1000px) {
-  .research-layout { grid-template-columns: minmax(0, 1fr); gap: 64px; padding-block: 88px 80px; }
-  .research-copy { max-width: 620px; }
-  .motion-studies { max-width: 720px; }
+@media (max-width: 960px) {
+  .research-layout { grid-template-columns: 1fr; gap: 28px; padding-block: 64px 84px; }
+  .research-copy h1 { margin-bottom: 0; }
+  .harmonics {
+    max-width: 660px;
+    justify-self: center;
+    --spacing: clamp(27px, 3.8svh, 34px);
+    --margin: 3%;
+  }
 }
-@media (max-width: 480px) {
-  .research-layout { padding-block: 64px; gap: 40px; }
+@media (max-width: 540px) {
+  .research-layout { gap: 24px; padding-block: 44px 72px; }
+  .orbit { aspect-ratio: 1.48; }
+  .harmonics { --margin: 0%; }
 }
