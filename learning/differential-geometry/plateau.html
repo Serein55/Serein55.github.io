@@ -251,13 +251,13 @@
           拖动间距滑块，对照实体膜（厚颈支）和橙色网格（细颈支）。先看双圆盘的面积何时更小，再看厚颈和细颈何时合并。超过临界间距后，模型直接切换到双圆盘，省略夹断过程。
         </p>
 
-        <div data-lab="rings" class="bg-white rounded-2xl border border-[#d9e4e1] shadow-md overflow-hidden">
+        <div data-lab="rings" class="bg-white rounded-2xl border border-rule shadow-md overflow-hidden">
           <!-- Lab Body: 3D Viewport + Controls -->
           <div class="lab-body grid grid-cols-1 lg:grid-cols-12">
             <template data-slot="viewport"></template>
 
             <!-- Right Control & Math Panel -->
-            <div class="lab-panel min-w-0 lg:col-span-5 xl:col-span-4 p-5 bg-[#f7faf9] border-t lg:border-t-0 lg:border-l border-[#d9e4e1] flex flex-col justify-between space-y-5">
+            <div class="lab-panel min-w-0 lg:col-span-5 xl:col-span-4 p-5 border-t lg:border-t-0 lg:border-l border-rule flex flex-col justify-between space-y-5">
 
               <!-- Model controls -->
               <div class="space-y-4">
@@ -371,7 +371,7 @@
 
         <h3 id="surface-lab" class="scroll-mt-20">换一组 $f,g$，会得到什么曲面？</h3>
         <p class="text-slate-700 mb-5">前面固定圆环，考察悬链面的稳定性。现在放开边界，从悬链面出发，试着构造新的极小曲面。</p>
-        <div data-lab="bonnet" class="bg-white rounded-2xl border border-[#d9e4e1] shadow-md overflow-hidden">
+        <div data-lab="bonnet" class="bg-white rounded-2xl border border-rule shadow-md overflow-hidden">
           <div class="surface-tabs" role="group" aria-label="选择极小曲面">
             <button data-model="bonnet" aria-pressed="true" class="model-tab">悬链面 ↔ 螺旋面</button>
             <button data-model="enneper" aria-pressed="false" class="model-tab">广义 Enneper 曲面</button>
@@ -407,7 +407,7 @@
             <template data-slot="viewport"></template>
 
             <!-- Right Control & Math Panel -->
-            <div class="lab-panel min-w-0 lg:col-span-5 xl:col-span-4 p-5 bg-[#f7faf9] border-t lg:border-t-0 lg:border-l border-[#d9e4e1] flex flex-col justify-between space-y-5">
+            <div class="lab-panel min-w-0 lg:col-span-5 xl:col-span-4 p-5 border-t lg:border-t-0 lg:border-l border-rule flex flex-col justify-between space-y-5">
 
               <!-- Model controls -->
               <div class="space-y-4">
@@ -507,8 +507,8 @@
                     </div>
                     <div class="root-view">
                       <svg viewBox="-58 -58 116 116" role="img" aria-label="单位圆上均匀分布的复根">
-                        <path d="M-56 0H56M0 -56V56" stroke="#b2c7c3"/>
-                        <circle r="44" fill="none" stroke="#578e88" stroke-width="1.6"/>
+                        <path d="M-56 0H56M0 -56V56" stroke="var(--line)"/>
+                        <circle r="44" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
                         <g fill="#ae511d" stroke="white" stroke-width="1.5"></g>
                       </svg>
                       <div>$w^n=1$<output id="roots-label" aria-live="polite"></output></div>
@@ -660,7 +660,7 @@
   </div>
 
   <!-- Footer -->
-  <footer class="border-t border-[#d9e4e1] py-6 text-center text-xs text-slate-500 bg-white/60">
+  <footer class="border-t border-rule py-6 text-center text-xs text-slate-500 bg-white/60">
     微分几何课程分享　·　肥皂膜与极小曲面
   </footer>
 
@@ -672,7 +672,7 @@
 
   <template id="viewport-template">
     <!-- 3D Viewport -->
-    <div class="lg:col-span-7 xl:col-span-8 relative bg-[#0f172a] min-h-[380px] sm:min-h-[460px] lg:min-h-[540px]">
+    <div class="lg:col-span-7 xl:col-span-8 relative lab-stage min-h-[380px] sm:min-h-[460px] lg:min-h-[540px]">
       <div data-ui="three-container" class="absolute inset-0"></div>
 
       <!-- Overlay Top-Left Hint -->
@@ -698,7 +698,7 @@
 
   <template id="render-template">
     <!-- Global Rendering Controls -->
-    <div class="pt-4 border-t border-[#d9e4e1] space-y-3">
+    <div class="pt-4 border-t border-rule space-y-3">
       <div class="text-xs font-bold uppercase tracking-wider text-slate-400">渲染与显示模式</div>
       <div class="grid grid-cols-3 gap-1.5">
         <button data-render="curvature" class="render-mode-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-teal-800 text-white transition">
@@ -960,13 +960,17 @@
 
       let scene, camera, renderer, orbit, surfaceGroup, axesHelper;
 
-      // Color mapping for Gaussian curvature K <= 0
+      // Share the three stops with the legend and parse them only once per lab.
+      const styles = getComputedStyle(root);
+      const color = token => styles.getPropertyValue('--' + token).trim();
+      const low = new THREE.Color(color('curvature-low'));
+      const middle = new THREE.Color(color('curvature-mid'));
+      const high = new THREE.Color(color('curvature-high'));
       function curvatureToColor(K, scale = 1.0) {
         const mag = Math.min(1, Math.sqrt(Math.abs(K) / scale));
-        const middle = new THREE.Color(0x43c1b3);
         return mag < .5
-          ? new THREE.Color(0xe2faf6).lerp(middle, mag * 2)
-          : middle.lerp(new THREE.Color(0x006769), mag * 2 - 1);
+          ? low.clone().lerp(middle, mag * 2)
+          : middle.clone().lerp(high, mag * 2 - 1);
       }
 
       // Iridescent soap-film vertex color tint
@@ -991,7 +995,7 @@
           });
         } else if (LabState.renderMode === 'grid') {
           mat = new THREE.MeshPhongMaterial({
-            color: 0xf8fafc,
+            color: 0xfaf8ff,
             side: THREE.DoubleSide,
             transparent: true,
             opacity: 0.92,
@@ -1005,7 +1009,7 @@
             vertexColors: true,
             side: THREE.DoubleSide,
             shininess: 55,
-            specular: new THREE.Color(0x334155)
+            specular: new THREE.Color(0x443558)
           });
         }
         return mat;
@@ -1038,7 +1042,7 @@
             } else if (LabState.renderMode === 'soap') {
               col = soapIridescentColor(uNorm, vNorm);
             } else {
-              col = new THREE.Color(0xe2e8f0);
+              col = new THREE.Color(0xece6f8);
             }
             colors.push(col.r, col.g, col.b);
           }
@@ -1087,14 +1091,14 @@
           }
           const lineGeo = new THREE.BufferGeometry();
           lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
-          const lineMat = new THREE.LineBasicMaterial({ color: 0x08615c, transparent: true, opacity: 0.72 });
+          const lineMat = new THREE.LineBasicMaterial({ color: color('accent-strong'), transparent: true, opacity: 0.72 });
           group.add(new THREE.LineSegments(lineGeo, lineMat));
         }
 
         // The rings model supplies its own circular frames.
         if (LabState.showWire && LabState.model !== "rings") {
           const wireMat = new THREE.MeshStandardMaterial({
-            color: 0xe2e8f0,
+            color: 0xece6f8,
             metalness: 0.85,
             roughness: 0.25
           });
@@ -1187,7 +1191,7 @@
         const toY = val => padT + (1 - val / hTop) * plotH;
 
         // Axes
-        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeStyle = color('line');
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(padL, padT);
@@ -1197,7 +1201,7 @@
 
         // Critical horizontal dashed line hMax
         ctx.setLineDash([3, 3]);
-        ctx.strokeStyle = '#586a70';
+        ctx.strokeStyle = color('soft');
         ctx.beginPath();
         ctx.moveTo(padL, toY(H_MAX));
         ctx.lineTo(W - padR, toY(H_MAX));
@@ -1205,7 +1209,7 @@
         ctx.setLineDash([]);
 
         // Curve h(t) = t / cosh(t)
-        ctx.strokeStyle = '#126e68';
+        ctx.strokeStyle = color('accent');
         ctx.lineWidth = 2;
         ctx.beginPath();
         for (let i = 0; i <= 100; i++) {
@@ -1217,7 +1221,7 @@
         ctx.stroke();
 
         // Current h line
-        ctx.strokeStyle = '#233f45';
+        ctx.strokeStyle = color('ink');
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(padL, toY(h));
@@ -1227,7 +1231,7 @@
         // Plot roots
         if (roots) {
           // Stable root
-          ctx.fillStyle = roots.tUnstable === null ? '#586a70' : '#008679';
+          ctx.fillStyle = roots.tUnstable === null ? color('soft') : '#008679';
           ctx.beginPath();
           ctx.arc(toX(roots.tStable), toY(h), 4, 0, Math.PI * 2);
           ctx.fill();
@@ -1242,7 +1246,7 @@
         }
 
         // Labels
-        ctx.fillStyle = '#64748b';
+        ctx.fillStyle = color('muted');
         ctx.font = '12px monospace';
         ctx.fillText('0', padL - 10, H - padB + 3);
         ctx.fillText('t', W - 14, H - 5);
@@ -1290,8 +1294,8 @@
           g.setIndex(pairs);
           group.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color})));
         }
-        if (renderMode==='grid') lines(grid,0x08615c);
-        if (showWire) lines(rim,0xbee8db);
+        if (renderMode==='grid') lines(grid,color('accent-strong'));
+        if (showWire) lines(rim,color('selection'));
         return group;
       }
 
@@ -1358,7 +1362,7 @@
           // Always draw the two metallic rings if wire is enabled
           if (LabState.showWire) {
             const ringGeo = new THREE.TorusGeometry(1 * scale, 0.028, 12, 72);
-            const ringMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
+            const ringMat = new THREE.MeshStandardMaterial({ color: 0xece6f8, metalness: 0.85, roughness: 0.2 });
             const topRing = new THREE.Mesh(ringGeo, ringMat);
             topRing.rotation.x = Math.PI / 2;
             topRing.position.y = h * scale;
@@ -1441,7 +1445,7 @@
 
             const diskGeo = new THREE.CircleGeometry(1 * scale, 64);
             const diskMat = new THREE.MeshPhongMaterial({
-              color: LabState.renderMode === 'soap' ? 0x67e8f9 : 0xe2faf6,
+              color: LabState.renderMode === 'soap' ? 0xc6befd : low,
               side: THREE.DoubleSide,
               transparent: LabState.renderMode === 'soap',
               opacity: LabState.renderMode === 'soap' ? 0.55 : 0.92,
@@ -1508,7 +1512,7 @@
         if (!container) return;
 
         scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x122c31);
+        scene.background = new THREE.Color(color('stage'));
 
         const width = container.clientWidth || 600;
         const height = container.clientHeight || 460;
@@ -1527,11 +1531,11 @@
         dir1.position.set(5, 8, 6);
         scene.add(dir1);
 
-        const dir2 = new THREE.DirectionalLight(0xa9e2de, 0.29);
+        const dir2 = new THREE.DirectionalLight(0xceb6ff, 0.29);
         dir2.position.set(-6, -4, -5);
         scene.add(dir2);
 
-        const dir3 = new THREE.DirectionalLight(0xe2f2f0, 0.17);
+        const dir3 = new THREE.DirectionalLight(0xf2ebff, 0.17);
         dir3.position.set(0, -6, 6);
         scene.add(dir3);
 

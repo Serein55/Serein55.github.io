@@ -4,15 +4,15 @@ const tau = 2 * Math.PI;
 const { sin, cos, exp } = Math;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
-function bead(ctx, x, y, size, amber) {
+function bead(ctx, x, y, size, highlighted) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size, size);
   const light = ctx.createRadialGradient(-.32, -.4, .05, 0, 0, 1);
-  light.addColorStop(0, '#fffce6');
-  light.addColorStop(.42, amber ? '#f1ca7e' : '#cbdfd7');
-  light.addColorStop(.82, amber ? '#ab7424' : '#608a81');
-  light.addColorStop(1, amber ? '#845820' : '#325f57');
+  light.addColorStop(0, '#ffffff');
+  light.addColorStop(.42, highlighted ? '#edceff' : '#e6defb');
+  light.addColorStop(.82, highlighted ? '#9954d1' : '#8d80b3');
+  light.addColorStop(1, highlighted ? '#672cad' : '#514474');
   ctx.fillStyle = light;
   ctx.beginPath();
   ctx.arc(0, 0, 1, 0, tau);
@@ -22,8 +22,8 @@ function bead(ctx, x, y, size, amber) {
 
 function glow(ctx, x, y, size, opacity) {
   const light = ctx.createRadialGradient(x, y, 0, x, y, size);
-  light.addColorStop(0, 'rgba(255,207,105,' + opacity + ')');
-  light.addColorStop(1, 'rgba(255,207,105,0)');
+  light.addColorStop(0, 'rgba(207,149,255,' + opacity + ')');
+  light.addColorStop(1, 'rgba(207,149,255,0)');
   ctx.fillStyle = light;
   ctx.fillRect(x-size, y-size, size*2, size*2);
 }
@@ -86,11 +86,11 @@ export function makeFigure(p, q) {
     const midY = h*.482 - (top+bottom)*scale/2;
     const stroke = clamp(w/720,.66,1.14);
     const silk = ctx.createLinearGradient(w*.08-midX, h*.86-midY, w*.93-midX, h*.18-midY);
-    silk.addColorStop(0,'#8ab9a1');
-    silk.addColorStop(.21,'#288773');
-    silk.addColorStop(.53,'#0c524e');
-    silk.addColorStop(.76,'#2b9278');
-    silk.addColorStop(1,'#a5cbab');
+    silk.addColorStop(0,'#afa6f5');
+    silk.addColorStop(.21,'#7763d3');
+    silk.addColorStop(.53,'#563398');
+    silk.addColorStop(.76,'#a359cf');
+    silk.addColorStop(1,'#e2adef');
     ctx.save();
     ctx.translate(midX,midY);
     ctx.lineJoin = 'round';
@@ -112,12 +112,12 @@ export function makeFigure(p, q) {
       const density = (1-u*u)*(.78+.22*cos(11*u+time*.82));
       trace(u, silk, .79, .14+.39*density+.12*energy);
     }
-    trace(-.99,'#4b9a83',.85,.42);
-    trace(.99,'#004938',.9,.52);
-    trace(.72,'#fffdf2',1.4,.78);
-    trace(.745,'#c69643',1.05,.86);
-    trace(-.34,'#e3b465',.85,.88);
-    trace(0,'#15584e',1.03,.87);
+    trace(-.99,'#9a7bf0',.85,.42);
+    trace(.99,'#592097',.9,.52);
+    trace(.72,'#fffbff',1.4,.78);
+    trace(.745,'#bf66cf',1.05,.86);
+    trace(-.34,'#8b8bef',.85,.88);
+    trace(0,'#58369e',1.03,.87);
     ctx.restore();
 
     // The last trace is the central orbit. Reuse it to move a single light
@@ -174,8 +174,8 @@ export function drawStrings(ctx, layout, strings, selected, hover, pointer, now)
     ctx.translate(start,y);
     const metal = ctx.createLinearGradient(0,0,length,0);
     const colors = emphasis
-      ? ['#9f793c','#efc775','#bb8536','#e6bd6b','#9b733a']
-      : ['#99afa4','#c2d4c9','#738f84','#bccfc4','#99afa4'];
+      ? ['#6937ac','#cf92f3','#8641c2','#c788eb','#6937ac']
+      : ['#afa2ce','#d3c9e9','#8877ac','#cdc3e2','#afa2ce'];
     colors.forEach((color,j)=>metal.addColorStop(j/4,color));
     ctx.beginPath();
     ctx.moveTo(0,0);
@@ -201,10 +201,10 @@ export function drawStrings(ctx, layout, strings, selected, hover, pointer, now)
         ctx.lineTo(x+radius,dy);
         ctx.lineTo(x,dy+radius);
         ctx.closePath();
-        ctx.fillStyle = '#fcfcfa';
+        ctx.fillStyle = '#f8f5ff';
         ctx.fill();
         ctx.lineWidth = .95;
-        ctx.strokeStyle = near ? '#956015' : '#cca45f';
+        ctx.strokeStyle = near ? '#6c2ea1' : '#a159d1';
         ctx.stroke();
       }
       if (energy>.025 || i===hover) {

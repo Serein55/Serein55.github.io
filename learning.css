@@ -1,4 +1,4 @@
-/* Learning keeps the same paper, ink, and green accents as the main site. */
+/* Learning uses the shared site palette. */
 .learning-page { padding-top: clamp(88px, 10vw, 128px); }
 .learning-page > h1 { margin-bottom: 32px; }
 .learning-intro { margin-bottom: 72px; }
@@ -56,8 +56,8 @@
 .note-content blockquote > :last-child { margin-bottom: 0; }
 .note-content hr { border: 0; height: 1px; background: var(--line); margin: 40px 0; }
 .note-content hr + h2 { border-top: 0; padding-top: 0; margin-top: 48px; }
-.note-content :not(pre) > code { font-family: var(--font-code); font-size: .87em; padding: .15em .35em; background: #f0f3ef; border-radius: 3px; color: #385a4c; box-decoration-break: clone; }
-.code-block, .code-fold { margin: 28px 0 36px; border: 1px solid var(--line); border-radius: 3px; background: #f5f7f3; overflow: hidden; }
+.note-content :not(pre) > code { font-family: var(--font-code); font-size: .87em; padding: .15em .35em; background: var(--accent-soft); border-radius: 3px; color: var(--accent-strong); box-decoration-break: clone; }
+.code-block, .code-fold { margin: 28px 0 36px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); overflow: hidden; }
 .code-label { padding: 8px 20px; font-size: 11px; letter-spacing: .05em; color: var(--soft); border-bottom: 1px solid var(--line); }
 .code-fold summary { padding: 16px 20px; color: var(--ink); }
 .code-fold summary span { font-size: 12px; font-weight: 400; margin-left: 10px; color: var(--soft); }

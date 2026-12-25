@@ -1,3 +1,5 @@
+@import url("./palette.css");
+
 /* 全站统一使用华文中宋：中西文同一字体，缺字时按宋体系列逐字回退 */
 @font-face {
   font-family: "Text Song";
@@ -10,13 +12,6 @@
   font-display: swap;
 }
 :root {
-  --ink: #26363d;
-  --soft: #4a5c62;
-  --muted: #8b9b9e;
-  --accent: #5aa180;
-  --accent-soft: #eef6f1;
-  --bg: #fcfcfa;
-  --line: #e9efeb;
   --font-text: "Text Song", "STZhongsong", "华文中宋", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
   --font-code: Consolas, "Cascadia Mono", "Text Song", "STZhongsong", "华文中宋", monospace;
 }
@@ -27,7 +22,7 @@ body {
   flex-direction: column;
   min-height: 100vh;
   min-height: 100svh;
-  background: var(--bg);
+  background: var(--bg) linear-gradient(125deg, var(--surface), var(--bg) 52%, var(--paper));
   color: var(--ink);
   font-family: var(--font-text);
   font-weight: 300;
@@ -36,7 +31,7 @@ body {
   letter-spacing: .005em;
   text-rendering: optimizeLegibility;
 }
-::selection { background: var(--accent-soft); color: var(--ink); }
+::selection { background: var(--selection); color: var(--ink); }
 .wrap {
   width: 100%;
   max-width: none;
@@ -85,11 +80,12 @@ nav {
   background: var(--accent);
   transition: width .25s ease;
 }
-.links a:not(.icon):hover { color: var(--ink); }
+.links a:not(.icon):hover { color: var(--accent-strong); }
 .links a:not(.icon):hover::after { width: 100%; }
 .links a.active { color: var(--accent); }
-.links a.icon { justify-content: center; min-width: 24px; color: var(--muted); opacity: .8; }
-.links a.icon:hover { color: var(--ink); opacity: 1; }
+.links a.active::after { width: 100%; background: var(--lilac); }
+.links a.icon { justify-content: center; min-width: 24px; color: var(--muted); }
+.links a.icon:hover { color: var(--accent-strong); }
 
 /* ---------- Main ---------- */
 main {
@@ -116,7 +112,7 @@ h1::after {
   width: 44px;
   height: 2px;
   margin-top: 30px;
-  background: var(--accent);
+  background: var(--lilac);
 }
 h2 {
   font-family: var(--font-text);
