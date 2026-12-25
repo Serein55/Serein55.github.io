@@ -22,7 +22,7 @@ body {
   flex-direction: column;
   min-height: 100vh;
   min-height: 100svh;
-  background: var(--bg) linear-gradient(125deg, var(--surface), var(--bg) 52%, var(--paper));
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-text);
   font-weight: 300;

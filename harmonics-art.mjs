@@ -201,7 +201,7 @@ export function drawStrings(ctx, layout, strings, selected, hover, pointer, now)
         ctx.lineTo(x+radius,dy);
         ctx.lineTo(x,dy+radius);
         ctx.closePath();
-        ctx.fillStyle = '#f8f5ff';
+        ctx.fillStyle = '#fff';
         ctx.fill();
         ctx.lineWidth = .95;
         ctx.strokeStyle = near ? '#6c2ea1' : '#a159d1';
